@@ -1,0 +1,15 @@
+.git
+.claude
+.github
+**/node_modules
+**/.next
+**/.next-dev
+**/.turbo
+**/.vercel
+**/.env
+**/.env.*
+**/.generated
+**/coverage
+**/*.tsbuildinfo
+**/*debug.log*
+**/*.pem

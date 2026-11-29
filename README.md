@@ -37,6 +37,22 @@ Landing-page, blog, and documentation content is stored in PostgreSQL and can be
 
 Open [http://localhost:3000](http://localhost:3000) for the site and [http://localhost:3000/admin](http://localhost:3000/admin) for the CMS. On a new database, the first CMS read seeds PostgreSQL from the checked-in landing-page snapshot. Admin access uses a signed, HttpOnly session backed by `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET`; there is no browser-stored fallback password.
 
+## Deploy with Coolify
+
+1. Create a Git-backed application on the same Coolify server as `hrshikers`. Select the **Docker Compose** build pack, set the base directory to `/`, and set the Compose location to `/compose.yaml`.
+2. Assign the domain to the `web` service with its internal port, for example `https://bayesian-labs.com:3020`. Visitors use `https://bayesian-labs.com`. Coolify handles HTTPS and routes to the container without publishing a host port. [Coolify Compose setup](https://coolify.io/docs/applications/builds/docker-compose)
+3. Set `DATABASE_URL` to the existing PostgreSQL CMS database reachable from the container. Set `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` to enable `/admin`. Add the credentials for any enabled integrations in Coolify's **Environment Variables**. Keep credentials scoped to runtime.
+4. Set `NEXT_PUBLIC_URL` to the public HTTPS URL without `:3020`. Keep `NEXT_PUBLIC_SAAS_NAME` consistent with the existing CMS project name. Set any other `NEXT_PUBLIC_*` values used by the site, such as `NEXT_PUBLIC_R2_PUBLIC_URL` for R2 uploads. Compose passes these values at build time, so deploy again after changing them.
+5. For a new database or a release with pending migrations, run `pnpm db:generate` and `pnpm db:migrate:deploy` from a checkout configured for the deployment database before deploying. After the first deploy, check `/api/healthcheck` and open the homepage to verify CMS access.
+6. Under **Advanced → Deployment → Auto deploy**, select **Deploy on push (webhooks)**. A GitHub App connection receives push events directly. For a repository connected by URL or deploy key, add the repository webhook. [Coolify GitHub auto-deploy setup](https://coolify.io/docs/applications/sources/github/auto-deploy)
+
+For a local Docker run, set `NEXT_PUBLIC_URL=http://localhost:3020` in `apps/web/.env` and use a database address reachable from Docker. Then run:
+
+```sh
+docker compose --env-file apps/web/.env build
+docker compose --env-file apps/web/.env run --rm --publish 127.0.0.1:3020:3020 web
+```
+
 ## Database commands
 
 ```sh

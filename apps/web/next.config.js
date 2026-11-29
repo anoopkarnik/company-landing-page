@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
 
 /** @type {import('next').NextConfig} */
@@ -30,5 +31,9 @@ export default function nextConfig(phase) {
   return {
     ...baseConfig,
     distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next',
+    ...(process.env.NEXT_OUTPUT_STANDALONE === '1' && {
+      output: 'standalone',
+      outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
+    }),
   };
 }
