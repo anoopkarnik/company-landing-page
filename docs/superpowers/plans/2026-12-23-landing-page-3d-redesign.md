@@ -8,13 +8,15 @@
 
 1. If the new content was published: `pnpm --filter web refresh:landing-content --restore <file>`, with the backup file that `--apply` printed.
 2. `git revert --no-edit 6f18dd4..HEAD`. Tested in a copy of the repo: no conflicts, and the result equals the old site.
-3. Set `NEXT_PUBLIC_THEME` back to `violet` in `.env` and on the server.
+3. The theme needs no change: violet is the default before and after. Only if the server sets `NEXT_PUBLIC_THEME` itself, check that it says `violet`.
 
 To undo only the latest changes, revert newest first. The scene, page, theme and image commits have later work on top, so they conflict when reverted alone.
 
 ## Design
 
 One idea carries the page: magenta means *unsorted*, cyan means *done* (the two ends of the logo gradient). Everything else stays quiet.
+
+The colors below belong to the `bayesian` theme. The owner went back to `violet` on 2026-12-23, so that is the default. `bayesian` still works: set `NEXT_PUBLIC_THEME` to it.
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |

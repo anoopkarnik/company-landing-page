@@ -13,7 +13,11 @@ import {
   cyberdyne,
   funnelDisplay,
 } from "@workspace/ui/typography/font";
-import { companyName, shareImage } from "../lib/constants/appDetails";
+import {
+  companyName,
+  shareImage,
+  siteTheme,
+} from "../lib/constants/appDetails";
 import { Analytics } from "@vercel/analytics/react";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { TRPCReactProvider } from "@/trpc/client";
@@ -74,14 +78,12 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const themeColor = process.env.NEXT_PUBLIC_THEME || "bayesian";
-
   return (
     <html
       lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`theme-${themeColor}`}
+      className={`theme-${siteTheme}`}
     >
       <body
         className={`${geistSans.className} ${geistMono.variable} ${cyberdyne.variable} ${funnelDisplay.variable} antialiased`}

@@ -11,6 +11,8 @@ export const supportEmailAddress = "support@bayesian-labs.com"
 // export const donateNowLink = "https://razorpay.me/@bayesianlabs"
 export const donateNowLink = "https://checkout.dodopayments.com/buy/pdt_rU5SMAMbi7zEpRXWX8mJa?quantity=1&redirect_url=https://bayesian-labs.com"
 export const companyName = "Bayesian Labs"
+/** One of the themes in packages/ui/src/styles/colors. */
+export const siteTheme = process.env.NEXT_PUBLIC_THEME || "violet"
 export const country = "India"
 export const websiteUrl = "https://bayesian-labs.com"
 export const companyLegalName = "Bayesian Labs (OPC) Private Limited"
