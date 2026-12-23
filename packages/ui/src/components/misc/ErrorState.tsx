@@ -1,23 +1,28 @@
-import { AlertCircleIcon} from 'lucide-react'
-import React from 'react'
+import { AlertCircleIcon } from "lucide-react";
 
 interface Props {
-    title: string
-    description: string
+  title: string;
+  description: string;
 }
 
 const ErrorState = ({ title, description }: Props) => {
   return (
-    <div className='py-4 px-8 flex flex-1 items-center justify-center h-full bg-yellow-200'>
-        <div className='flex flex-col items-center justify-center gap-y-6 bg-background rounded-lg p-10 shadow-sm'>
-            <AlertCircleIcon className='size-6 text-red-500'/>
-            <div className='flex flex-col gap-y-2 text-center'>
-              <h6 className='text-lg font-medium'>{title}</h6>
-              <p className='text-sm'>{description}</p>
-            </div>
+    <div
+      role="alert"
+      className="flex h-full min-h-[50svh] flex-1 items-center justify-center px-8 py-4"
+    >
+      <div className="flex max-w-md flex-col items-center gap-5 rounded-2xl border bg-card p-10 text-center text-card-foreground">
+        <AlertCircleIcon
+          className="size-6 text-destructive"
+          aria-hidden="true"
+        />
+        <div className="space-y-2">
+          <p className="text-lg font-semibold">{title}</p>
+          <p className="leading-7 text-muted-foreground">{description}</p>
         </div>
+      </div>
     </div>
-  )
-}
+  );
+};
 
-export default ErrorState
+export default ErrorState;
