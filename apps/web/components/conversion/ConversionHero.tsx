@@ -26,6 +26,10 @@ export function ConversionHero({
 }) {
   const headline = hero?.headline?.trim() || fallbackHeadline?.trim();
   const description = hero?.subheadline?.trim() || fallbackDescription?.trim();
+  const secondHref = hero?.secondaryCtaHref?.trim() || "#case-studies";
+  // Without projects there is no work section to jump to.
+  const showSecond =
+    caseStudies.length > 0 || !secondHref.endsWith("#case-studies");
 
   return (
     <section
@@ -48,13 +52,11 @@ export function ConversionHero({
             >
               {hero?.primaryCtaLabel?.trim() || "Book a call"}
             </CtaLink>
-            <CtaLink
-              href={hero?.secondaryCtaHref?.trim() || "#case-studies"}
-              location="hero"
-              variant="outline"
-            >
-              {hero?.secondaryCtaLabel?.trim() || "See the work"}
-            </CtaLink>
+            {showSecond ? (
+              <CtaLink href={secondHref} location="hero" variant="outline">
+                {hero?.secondaryCtaLabel?.trim() || "See the work"}
+              </CtaLink>
+            ) : null}
           </div>
           <p className="mt-10 max-w-[34rem] text-pretty text-sm leading-6 text-muted-foreground">
             {CREDENTIALS}

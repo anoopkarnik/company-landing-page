@@ -5,10 +5,12 @@ import { describe, expect, it } from "vitest";
 import { OTHER_WORK, WORK_STORIES } from "@/lib/constants/landing-story";
 import type {
   PublicCaseStudy,
+  PublicHero,
   PublicTestimonial,
 } from "@/lib/ts-types/conversion";
 
 import { embedUrl } from "./BookingSection";
+import { ConversionHero } from "./ConversionHero";
 import { Headline, splitHeadline } from "./Headline";
 import { PortfolioExplorer } from "./PortfolioExplorer";
 import { ProofSection } from "./ProofSection";
@@ -21,6 +23,18 @@ const render = <P extends object>(component: ComponentType<P>, props: P) =>
 
 const study = (slug: string, extra: Partial<PublicCaseStudy> = {}) =>
   ({ slug, title: `${slug}: a longer explanation`, ...extra }) as PublicCaseStudy;
+
+describe("hero", () => {
+  it("offers to show the work only when there is some", () => {
+    const show = (caseStudies: PublicCaseStudy[], hero?: PublicHero) =>
+      render(ConversionHero, { caseStudies, hero });
+    expect(show([study("alpha")])).toContain("See the work");
+    expect(show([])).not.toContain("See the work");
+    expect(
+      show([], { secondaryCtaLabel: "Our blog", secondaryCtaHref: "/blog" }),
+    ).toContain("Our blog");
+  });
+});
 
 describe("testimonials", () => {
   const quote: PublicTestimonial = {
