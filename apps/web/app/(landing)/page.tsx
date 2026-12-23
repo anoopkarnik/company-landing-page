@@ -1,9 +1,8 @@
 import ErrorState from "@workspace/ui/components/misc/ErrorState";
 import LandingPage from "@/blocks/landing/LandingPage";
-import LoadingState from "@workspace/ui/components/misc/LoadingState";
 import { getQueryClient, trpc } from "@/trpc/server"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
-import { ReactElement, Suspense } from "react";
+import type { ReactElement } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import type { Metadata } from "next";
 import db from "@workspace/database/client";
@@ -66,11 +65,18 @@ const HomePage = async (): Promise<ReactElement> => {
   ]);
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <Suspense fallback={<LoadingState title='Retrieving' description='Please wait while we retrieve the landing page data' />}>
-        <ErrorBoundary fallback={<ErrorState title='Error Retrieving Data' description='There was an error while retrieving the data.' />}>
-          <LandingPage />
-        </ErrorBoundary>
-      </Suspense>
+      {/* No Suspense: the data is already here. A fallback would still be sent
+          first, and stay on screen for anyone without JavaScript. */}
+      <ErrorBoundary
+        fallback={
+          <ErrorState
+            title="This page didn’t load"
+            description="Please reload it. If that doesn’t help, email us and we’ll reply."
+          />
+        }
+      >
+        <LandingPage />
+      </ErrorBoundary>
     </HydrationBoundary>
   )
 }
