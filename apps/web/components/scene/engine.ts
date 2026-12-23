@@ -177,7 +177,11 @@ export function startScene(
       // A stage that is hidden at this screen size takes no part.
       .filter((beat) => beat.stage.offsetWidth > 0)
       .map((beat) => {
-        const box = beat.trigger.getBoundingClientRect();
+        const stage = beat.stage.getBoundingClientRect();
+        const section = beat.trigger.getBoundingClientRect();
+        // Stacked above its section, as on a phone, the stage would scroll away
+        // before the section could bring anything in. It leads itself there.
+        const box = stage.bottom <= section.top ? stage : section;
         const top = box.top + scroll;
         return {
           ...beat,
