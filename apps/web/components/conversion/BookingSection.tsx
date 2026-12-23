@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTheme } from "next-themes";
 
 import { SceneStage } from "@/components/scene/Scene";
 import { trackConversionEvent } from "@/lib/analytics/conversion-events";
@@ -15,16 +14,14 @@ import { Button } from "@workspace/ui/components/shadcn/button";
 import { OVER_SCENE, SectionHeading } from "./ConversionPrimitives";
 import { ProjectEnquiryForm } from "./ProjectEnquiryForm";
 
-/** The scheduling page, sized and colored for showing inside this one. */
-export function embedUrl(link: string, host: string, dark: boolean) {
+/**
+ * The scheduling page, laid out for showing inside this one. It keeps its own
+ * colors: Calendly only takes others on a paid plan.
+ */
+export function embedUrl(link: string, host: string) {
   const url = new URL(link);
   url.searchParams.set("embed_domain", host);
   url.searchParams.set("embed_type", "Inline");
-  if (dark) {
-    url.searchParams.set("background_color", "1a1640");
-    url.searchParams.set("text_color", "f5f4ff");
-    url.searchParams.set("primary_color", "22bef8");
-  }
   return url.toString();
 }
 
@@ -80,7 +77,6 @@ function Calendar({
   const row = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [open, setOpen] = useState(false);
-  const { resolvedTheme } = useTheme();
 
   useEffect(() => {
     if (!open) return;
@@ -149,11 +145,7 @@ function Calendar({
         <iframe
           ref={frame}
           title="Choose a time for a call"
-          src={embedUrl(
-            link,
-            window.location.hostname,
-            resolvedTheme === "dark",
-          )}
+          src={embedUrl(link, window.location.hostname)}
           className="h-[44rem] w-full rounded-2xl border bg-card"
         />
       ) : (

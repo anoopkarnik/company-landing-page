@@ -200,14 +200,14 @@ describe("headline", () => {
 });
 
 describe("calendar", () => {
-  it("keeps the link's own settings and follows dark mode", () => {
+  it("keeps the link's own settings", () => {
     const link = "https://calendly.com/someone/call?month=2026-12";
-    const light = new URL(embedUrl(link, "example.com", false));
-    expect(light.searchParams.get("month")).toBe("2026-12");
-    expect(light.searchParams.get("embed_domain")).toBe("example.com");
-    expect(light.searchParams.has("background_color")).toBe(false);
-    const dark = new URL(embedUrl(link, "example.com", true));
-    expect(dark.searchParams.get("background_color")).toMatch(/^[\da-f]{6}$/);
+    const url = new URL(embedUrl(link, "example.com"));
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      month: "2026-12",
+      embed_domain: "example.com",
+      embed_type: "Inline",
+    });
   });
 });
 
