@@ -7,6 +7,7 @@ import { ErrorBoundary } from "react-error-boundary";
 import DocSidebar from "@/blocks/support/DocSidebar";
 import { SidebarInset, SidebarProvider } from "@workspace/ui/components/shadcn/sidebar";
 import type { Metadata } from "next";
+import { shareImage } from "@/lib/constants/appDetails";
 
 export const metadata: Metadata = {
     title: "Documentation",
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
         title: "Documentation",
         description: "Technical guides and implementation notes for AI automation and full-stack systems.",
         url: "/doc",
+        images: [shareImage],
     },
 };
 

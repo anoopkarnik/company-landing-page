@@ -7,6 +7,7 @@ import {
 import { PortfolioExplorer } from "@/components/conversion/PortfolioExplorer";
 import FooterSection from "@/components/landing/FooterSection";
 import NavbarSection from "@/components/landing/NavbarSection";
+import { shareImage } from "@/lib/constants/appDetails";
 import {
   getPublicCaseStudies,
   getPublicPortfolio,
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/case-studies" },
-  openGraph: { title, description, url: "/case-studies" },
+  openGraph: { title, description, url: "/case-studies", images: [shareImage] },
 };
 
 export default async function CaseStudiesPage() {

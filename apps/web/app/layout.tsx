@@ -13,7 +13,7 @@ import {
   cyberdyne,
   funnelDisplay,
 } from "@workspace/ui/typography/font";
-import { companyName } from "../lib/constants/appDetails";
+import { companyName, shareImage } from "../lib/constants/appDetails";
 import { Analytics } from "@vercel/analytics/react";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { TRPCReactProvider } from "@/trpc/client";
@@ -58,12 +58,14 @@ export const metadata: Metadata = {
     title: `${companyName} — AI Automation & Full-Stack Product Development`,
     description:
       "AI automation, n8n workflows, production-ready MVPs, and data integrations built end-to-end.",
+    images: [shareImage],
   },
   twitter: {
     card: "summary_large_image",
     title: `${companyName} — AI Automation & Full-Stack Product Development`,
     description:
       "AI automation, n8n workflows, production-ready MVPs, and data integrations built end-to-end.",
+    images: [shareImage],
   },
 };
 

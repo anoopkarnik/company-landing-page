@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { BlogIndexPage } from "@/components/blog/BlogIndexPage";
 import { BLOG_CATEGORIES, getBlogCategoryBySlug } from "@/lib/blog-categories";
+import { shareImage } from "@/lib/constants/appDetails";
 
 interface Props {
   params: Promise<{ category: string }>;
@@ -31,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description: category.description,
       url: `/blog/category/${category.slug}`,
+      images: [shareImage],
     },
   };
 }

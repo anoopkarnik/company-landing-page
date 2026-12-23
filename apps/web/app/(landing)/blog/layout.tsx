@@ -7,6 +7,7 @@ import { ErrorBoundary } from "react-error-boundary";
 import BlogSidebar from "@/blocks/support/BlogSidebar";
 import { SidebarInset, SidebarProvider } from "@workspace/ui/components/shadcn/sidebar";
 import type { Metadata } from "next";
+import { shareImage } from "@/lib/constants/appDetails";
 
 export const metadata: Metadata = {
     title: "Insights",
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
         title: "Insights",
         description: "Practical notes on AI automation, product development, and reliable data systems.",
         url: "/blog",
+        images: [shareImage],
     },
 };
 

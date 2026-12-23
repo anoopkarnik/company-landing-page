@@ -18,3 +18,11 @@ export const lastUpdated="2025-02-02"
 export const contactNumber="+919666678363"
 export const address=`B-2, 2nd Floor, Maruthi Enclave, Domalguda, Himayatnagar, Hyderabad, Telangana, India, 500029`
 export const version="1.0.0"
+
+/** Shown when someone shares a link to a page that has no image of its own. */
+export const shareImage = {
+  url: "/share-image.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Messy work in. Working software out.",
+};

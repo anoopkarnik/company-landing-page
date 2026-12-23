@@ -1,5 +1,6 @@
 import ErrorState from "@workspace/ui/components/misc/ErrorState";
 import LandingPage from "@/blocks/landing/LandingPage";
+import { shareImage } from "@/lib/constants/appDetails";
 import { getQueryClient, trpc } from "@/trpc/server"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import type { ReactElement } from "react";
@@ -29,6 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
     if (!page) return {};
     const title = page.seoTitle || page.tagline || undefined;
     const description = page.seoDescription || page.description || undefined;
+    const images = [page.ogImageUrl ? { url: page.ogImageUrl } : shareImage];
     return {
       title: title ? { absolute: title } : undefined,
       description,
@@ -38,14 +40,9 @@ export async function generateMetadata(): Promise<Metadata> {
         url: "/",
         title,
         description,
-        images: page.ogImageUrl ? [{ url: page.ogImageUrl }] : undefined,
+        images,
       },
-      twitter: {
-        card: page.ogImageUrl ? "summary_large_image" : "summary",
-        title,
-        description,
-        images: page.ogImageUrl ? [page.ogImageUrl] : undefined,
-      },
+      twitter: { card: "summary_large_image", title, description, images },
     };
   } catch {
     return {};
