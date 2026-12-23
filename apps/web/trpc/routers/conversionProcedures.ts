@@ -7,6 +7,7 @@ import { sendSupportEmail } from "@workspace/email/resend/index";
 import { getRatelimit } from "@/server/ratelimit";
 import { portfolioScreenshotsSchema } from "@/lib/zod/cms";
 import { SERVICE_LEVELS } from "@/lib/service-packages";
+import { preview } from "@/lib/functions/landing-content";
 import {
   adminProcedure,
   baseProcedure,
@@ -28,6 +29,11 @@ async function getLandingPage() {
     });
   }
   return landingPage;
+}
+
+/** For visitors. The admin uses `getLandingPage`, which is never a preview. */
+async function getPublicLandingPage() {
+  return preview.page(await getLandingPage());
 }
 
 function strings(value: Prisma.JsonValue): string[] {
@@ -193,7 +199,7 @@ export async function getPublicCaseStudyBySlug(slug: string) {
 
 /** Smaller builds for the work page, with the heading set in the CMS. */
 export async function getPublicPortfolio() {
-  const landingPage = await getLandingPage();
+  const landingPage = await getPublicLandingPage();
   const projects = await db.project.findMany({
     where: {
       landingPageId: landingPage.id,
@@ -212,7 +218,7 @@ export async function getPublicPortfolio() {
   return {
     heading: landingPage.portfolioHeading,
     description: landingPage.portfolioDescription,
-    projects: projects.map((project) => ({
+    projects: preview.projects(projects).map((project) => ({
       id: project.id,
       slug: project.slug,
       title: project.title,
@@ -266,13 +272,12 @@ function toPublicFounder(
 }
 
 export async function getPublicFounder() {
-  return toPublicFounder(await getLandingPage());
+  return toPublicFounder(await getPublicLandingPage());
 }
 
 // Shape returned when the CMS row or database is unavailable. The landing page
-// still server-renders: `publicData()` on the client normalises this to nulls
-// and empty arrays, and `ConversionLanding` falls back to `landing.getLandingInfo`
-// data (which has its own baked-snapshot fallback).
+// still server-renders: every section copes with missing data, and the headline
+// falls back to `landing.getLandingInfo`, which has its own baked snapshot.
 const EMPTY_CONVERSION_DATA: Record<string, unknown> = {
   hero: null,
   appointmentLink: null,
@@ -299,7 +304,7 @@ export async function getPublicConversionData() {
 }
 
 async function buildPublicConversionData() {
-  const landingPage = await getLandingPage();
+  const landingPage = await getPublicLandingPage();
   const [servicePackages, caseStudies, proofMetrics, clientLogos, testimonials] =
     await Promise.all([
       db.servicePackage.findMany({
@@ -374,7 +379,7 @@ async function buildPublicConversionData() {
         approved: true,
       }];
     }),
-    proofMetrics: proofMetrics.map((metric) => ({
+    proofMetrics: preview.proof(proofMetrics).map((metric) => ({
       id: metric.id,
       value: metric.value,
       label: metric.label,
@@ -382,7 +387,7 @@ async function buildPublicConversionData() {
       tooltip: metric.tooltip,
       verified: true,
     })),
-    servicePackages: servicePackages.map((service) => ({
+    servicePackages: preview.services(servicePackages).map((service) => ({
       id: service.id,
       slug: service.slug,
       title: service.title,

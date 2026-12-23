@@ -19,7 +19,8 @@
     "publish:blog-drafts": "jiti scripts/publish-blog-drafts.ts",
     "backfill:case-study-covers": "jiti scripts/backfill-case-study-covers.ts",
     "backfill:portfolio-images": "jiti scripts/backfill-portfolio-images.ts",
-    "seed:service-tiers": "jiti scripts/seed-service-tiers.ts"
+    "seed:service-tiers": "jiti scripts/seed-service-tiers.ts",
+    "refresh:landing-content": "jiti scripts/refresh-landing-content.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.995.0",
