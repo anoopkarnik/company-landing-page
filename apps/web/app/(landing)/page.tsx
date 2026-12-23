@@ -51,9 +51,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const HomePage = async (): Promise<ReactElement> => {
   const queryClient = getQueryClient();
-  // Prefetch for SSR, but never let a transient CMS/database failure turn the
-  // whole page into the Suspense fallback — the client components retry on their
-  // own and both queries have their own data fallbacks.
+  // Both queries fall back to copy kept in code when the database is down, and
+  // the page retries on its own, so a failure here must not take it down.
   await Promise.allSettled([
     queryClient.ensureQueryData(trpc.landing.getLandingInfo.queryOptions()),
     queryClient.ensureQueryData(

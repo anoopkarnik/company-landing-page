@@ -34,6 +34,7 @@ vi.mock("@/lib/functions/cms-cache", () => ({
   invalidateLandingPageCache: invalidate,
 }));
 
+import { LANDING_COPY, SERVICE_PACKAGES } from "@/lib/constants/landing-content";
 import { createCallerFactory } from "@/trpc/init";
 
 import { conversionRouter } from "./conversionProcedures";
@@ -59,6 +60,28 @@ const saves = {
 };
 
 beforeEach(() => vi.clearAllMocks());
+
+describe("a visit while the database is down", () => {
+  it("shows the copy and prices kept in code", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+    db.landingPage.findUnique.mockRejectedValueOnce(new Error("No database"));
+    const page = await callAs(false).getPublicConversionData();
+    expect(page).toMatchObject({
+      hero: { headline: LANDING_COPY.tagline, primaryCtaHref: "#start-project" },
+      headings: { founder: LANDING_COPY.founderHeading },
+      founderProfile: { shortBio: LANDING_COPY.founderShortBio },
+      caseStudies: [],
+      verifiedTestimonials: [],
+    });
+    expect(page.processSteps).toHaveLength(LANDING_COPY.processSteps.length);
+    expect(page.proofMetrics).toHaveLength(3);
+    expect(page.servicePackages).toHaveLength(SERVICE_PACKAGES.length);
+    expect(page.servicePackages[0]).toMatchObject({
+      slug: "ai-automation",
+      priceFrom: "$1,000",
+    });
+  });
+});
 
 describe("the copy of the landing page that visitors share", () => {
   it.each(Object.entries(saves))("is cleared after saving %s", async (_, save) => {

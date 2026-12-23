@@ -35,7 +35,7 @@ export default function ConversionLanding() {
   const { data } = useSuspenseQuery(
     trpc.conversion.getPublicConversionData.queryOptions(),
   );
-  // Every field can be empty: the server sends blanks when the CMS is down.
+  // Every field can be empty, because the CMS may have nothing in it yet.
   const conversion = data as PublicConversionData;
   const caseStudies = conversion.caseStudies ?? [];
 

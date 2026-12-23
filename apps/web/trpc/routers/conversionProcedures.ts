@@ -8,6 +8,12 @@ import { sendSupportEmail } from "@workspace/email/resend/index";
 import { getRatelimit } from "@/server/ratelimit";
 import { portfolioScreenshotsSchema } from "@/lib/zod/cms";
 import { SERVICE_LEVELS } from "@/lib/service-packages";
+import { creator } from "@/lib/constants/appDetails";
+import {
+  LANDING_COPY,
+  PROOF_METRICS,
+  SERVICE_PACKAGES,
+} from "@/lib/constants/landing-content";
 import {
   LANDING_PAGE_CACHE_TAG,
   invalidateLandingPageCache,
@@ -79,7 +85,7 @@ function publicHref(value?: string | null) {
 }
 
 function priceLabel(value: number | null, currency: string | null) {
-  if (value === null) return null;
+  if (value == null) return null;
   try {
     return new Intl.NumberFormat("en", {
       style: "currency",
@@ -243,9 +249,7 @@ export async function getPublicPortfolio() {
   };
 }
 
-function toPublicFounder(
-  landingPage: Awaited<ReturnType<typeof getLandingPage>>,
-) {
+function toPublicFounder(landingPage: Partial<LandingPage>) {
   if (!landingPage.founderName) return null;
   return {
     name: landingPage.founderName,
@@ -280,21 +284,94 @@ export async function getPublicFounder() {
   return toPublicFounder(await getPublicLandingPage());
 }
 
-// Shape returned when the CMS row or database is unavailable. The landing page
-// still server-renders: every section copes with missing data, and the headline
-// falls back to `landing.getLandingInfo`, which has its own baked snapshot.
-const EMPTY_CONVERSION_DATA: Record<string, unknown> = {
-  hero: null,
-  appointmentLink: null,
-  headings: null,
-  clientLogos: [],
-  proofMetrics: [],
-  servicePackages: [],
-  caseStudies: [],
-  processSteps: [],
-  founderProfile: null,
-  verifiedTestimonials: [],
-};
+type LandingPage = Awaited<ReturnType<typeof getLandingPage>>;
+type ServicePackage = Prisma.ServicePackageGetPayload<true>;
+
+/** Everything visitors see that is stored in the landing page row itself. */
+function toPublicPage(page: Partial<LandingPage>) {
+  return {
+    hero: {
+      eyebrow: page.heroEyebrow,
+      headline: page.tagline,
+      subheadline: page.valueProposition || page.description,
+      targetAudience: page.targetAudience,
+      primaryCtaLabel: page.primaryCtaLabel,
+      primaryCtaHref: publicHref(page.primaryCtaLink),
+      secondaryCtaLabel: page.secondaryCtaLabel,
+      secondaryCtaHref: publicHref(page.secondaryCtaLink),
+      availability: page.availability,
+      responseTime: page.responseTime,
+    },
+    appointmentLink: publicHref(page.appointmentLink),
+    headings: {
+      trust: page.trustHeading,
+      proof: page.proofHeading,
+      servicePackages: page.servicePackagesHeading,
+      servicePackagesDescription: page.servicePackagesDescription,
+      caseStudies: page.caseStudiesHeading,
+      caseStudiesDescription: page.caseStudiesDescription,
+      process: page.processHeading,
+      processDescription: page.processDescription,
+      founder: page.founderHeading,
+      lead: page.leadHeading,
+      leadDescription: page.leadDescription,
+      leadSuccessMessage: page.leadSuccessMessage,
+    },
+    processSteps: records(page.processSteps)
+      .map((step, index) => ({
+        id: String(index + 1),
+        title: typeof step.title === "string" ? step.title : "",
+        description:
+          typeof step.description === "string" ? step.description : "",
+      }))
+      .filter((step) => step.title && step.description),
+    founderProfile: toPublicFounder(page),
+  };
+}
+
+function toPublicService(service: Partial<ServicePackage>) {
+  return {
+    id: service.id,
+    slug: service.slug,
+    title: service.title,
+    category: service.category,
+    level: service.level,
+    description: service.shortDescription,
+    idealFor: service.idealFor,
+    deliverables: strings(service.deliverables),
+    timeline: service.timeline,
+    priceFrom: priceLabel(service.priceFrom, service.priceCurrency),
+    ctaLabel: service.ctaLabel,
+    ctaHref: publicHref(service.ctaLink),
+    featured: service.isFeatured,
+  };
+}
+
+/**
+ * For when the database cannot be reached: the copy and prices kept in code.
+ * The work and testimonials exist only in the CMS, so those sections are left
+ * out until it is back.
+ */
+function offlineConversionData(): Awaited<
+  ReturnType<typeof buildPublicConversionData>
+> {
+  return {
+    ...toPublicPage({ ...LANDING_COPY, founderName: creator }),
+    clientLogos: [],
+    proofMetrics: PROOF_METRICS.map(({ value, label, context }) => ({
+      id: value,
+      value,
+      label,
+      context,
+      verified: true,
+    })),
+    servicePackages: SERVICE_PACKAGES.map((service) =>
+      toPublicService({ ...service, id: service.slug }),
+    ),
+    caseStudies: [],
+    verifiedTestimonials: [],
+  };
+}
 
 /**
  * Visitors share one copy, so the page does not wait for the database. Saving
@@ -313,10 +390,10 @@ export async function getPublicConversionData() {
       : await buildPublicConversionData();
   } catch (error) {
     console.error(
-      "[conversion] Failed to load public conversion data; serving empty fallback so the landing page still renders",
+      "[conversion] Failed to load the landing page data; showing the copy kept in code",
       error,
     );
-    return EMPTY_CONVERSION_DATA;
+    return offlineConversionData();
   }
 }
 
@@ -357,34 +434,7 @@ async function buildPublicConversionData() {
     ]);
 
   return {
-    hero: {
-      eyebrow: landingPage.heroEyebrow,
-      headline: landingPage.tagline,
-      subheadline:
-        landingPage.valueProposition || landingPage.description,
-      targetAudience: landingPage.targetAudience,
-      primaryCtaLabel: landingPage.primaryCtaLabel,
-      primaryCtaHref: publicHref(landingPage.primaryCtaLink),
-      secondaryCtaLabel: landingPage.secondaryCtaLabel,
-      secondaryCtaHref: publicHref(landingPage.secondaryCtaLink),
-      availability: landingPage.availability,
-      responseTime: landingPage.responseTime,
-    },
-    appointmentLink: publicHref(landingPage.appointmentLink),
-    headings: {
-      trust: landingPage.trustHeading,
-      proof: landingPage.proofHeading,
-      servicePackages: landingPage.servicePackagesHeading,
-      servicePackagesDescription: landingPage.servicePackagesDescription,
-      caseStudies: landingPage.caseStudiesHeading,
-      caseStudiesDescription: landingPage.caseStudiesDescription,
-      process: landingPage.processHeading,
-      processDescription: landingPage.processDescription,
-      founder: landingPage.founderHeading,
-      lead: landingPage.leadHeading,
-      leadDescription: landingPage.leadDescription,
-      leadSuccessMessage: landingPage.leadSuccessMessage,
-    },
+    ...toPublicPage(landingPage),
     clientLogos: clientLogos.flatMap((logo) => {
       const logoUrl = publicUrl(logo.logoUrl);
       if (!logoUrl) return [];
@@ -401,34 +451,10 @@ async function buildPublicConversionData() {
       value: metric.value,
       label: metric.label,
       context: metric.context,
-      tooltip: metric.tooltip,
       verified: true,
     })),
-    servicePackages: preview.services(servicePackages).map((service) => ({
-      id: service.id,
-      slug: service.slug,
-      title: service.title,
-      category: service.category,
-      level: service.level,
-      description: service.shortDescription,
-      idealFor: service.idealFor,
-      deliverables: strings(service.deliverables),
-      timeline: service.timeline,
-      priceFrom: priceLabel(service.priceFrom, service.priceCurrency),
-      ctaLabel: service.ctaLabel,
-      ctaHref: publicHref(service.ctaLink),
-      featured: service.isFeatured,
-    })),
+    servicePackages: preview.services(servicePackages).map(toPublicService),
     caseStudies,
-    processSteps: records(landingPage.processSteps)
-      .map((step, index) => ({
-        id: String(index + 1),
-        title: typeof step.title === "string" ? step.title : "",
-        description:
-          typeof step.description === "string" ? step.description : "",
-      }))
-      .filter((step) => step.title && step.description),
-    founderProfile: toPublicFounder(landingPage),
     verifiedTestimonials: testimonials.map((testimonial) => ({
       id: testimonial.id,
       name: testimonial.name,
