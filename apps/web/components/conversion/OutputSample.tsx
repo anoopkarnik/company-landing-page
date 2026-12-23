@@ -6,6 +6,7 @@
 import { Check } from "lucide-react";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 
+import { siteTheme } from "@/lib/constants/appDetails";
 import { cn } from "@workspace/ui/lib/utils";
 
 export type SampleKind = "sheet" | "report" | "order";
@@ -14,7 +15,7 @@ export type SampleKind = "sheet" | "report" | "order";
  * Documents are light in both modes. A theme class without `dark` brings back
  * the light colors of the active theme for everything inside it.
  */
-const PAPER = `theme-${process.env.NEXT_PUBLIC_THEME || "bayesian"} bg-card text-card-foreground`;
+const PAPER = `theme-${siteTheme} bg-card text-card-foreground`;
 
 const SAMPLES: Record<
   SampleKind,
@@ -230,11 +231,12 @@ function Report() {
           </div>
         </div>
       </div>
-      {/* The report goes on below the edge. */}
+      {/* The report goes on below the edge. The overlap hides the seam, which
+          is a dark line where a screen scaling of 150% splits a pixel. */}
       <p
         className={cn(
           PAPER,
-          "border-x px-6 pb-3 pt-4 text-sm font-semibold [mask-image:linear-gradient(#000,transparent)] @[30rem]:px-8",
+          "-mt-0.5 border-x px-6 pb-3 pt-4.5 text-sm font-semibold [mask-image:linear-gradient(#000,transparent)] @[30rem]:px-8",
         )}
       >
         Top searches
