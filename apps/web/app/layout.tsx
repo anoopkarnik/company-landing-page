@@ -19,11 +19,13 @@ import { TRPCReactProvider } from "@/trpc/client";
 import Support from "@/blocks/support/Support";
 
 // Either name works. The NEXT_PUBLIC_ one is fixed at build time; the plain one
-// is also read when the server starts.
-const googleAnalyticsId = (
-  process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_MEASUREMENT_ID ||
-  process.env.GOOGLE_ANALYTICS_MEASUREMENT_ID
-)?.trim();
+// is also read when the server starts. Local development is never counted.
+const googleAnalyticsId =
+  process.env.NODE_ENV === "production" &&
+  (
+    process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_MEASUREMENT_ID ||
+    process.env.GOOGLE_ANALYTICS_MEASUREMENT_ID
+  )?.trim();
 // Vercel serves this script only on its own hosting; elsewhere it is a 404.
 const onVercel = Boolean(process.env.VERCEL);
 
