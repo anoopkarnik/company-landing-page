@@ -5,9 +5,10 @@
  *   pnpm --filter web refresh:landing-content --apply            Backs up and writes
  *   pnpm --filter web refresh:landing-content --restore <file>   Undoes one --apply
  *
- * When this machine uses the live database, --apply changes the live site at
- * once. Testimonials, case studies, names and consent are never touched, and
- * --restore leaves alone whatever was edited in the admin panel afterwards.
+ * When this machine uses the live database, --apply changes the live site
+ * within a minute. Testimonials, case studies, names and consent are never
+ * touched, and --restore leaves alone whatever was edited in the admin panel
+ * afterwards.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -142,7 +143,8 @@ async function publish() {
   if (left.changes.length + left.additions.length > 0)
     throw new Error(`Some changes did not arrive. Backup: ${backup}`);
   await clearCache();
-  console.log(`Published and checked. To undo it:
+  console.log(`Published and checked. The live page follows within a minute; if it
+still shows the old text, reload it once more. To undo it:
   pnpm --filter web refresh:landing-content --restore ${path.relative(appDir, backup)}
 Next, refresh the built-in fallback copy: pnpm --filter web sync:cms-constants`);
 }

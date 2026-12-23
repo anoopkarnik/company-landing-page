@@ -1,0 +1,82 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { db, invalidate } = vi.hoisted(() => {
+  const table = () => ({
+    findUnique: vi.fn(async () => ({ id: 1 })),
+    findMany: vi.fn(async () => []),
+    create: vi.fn(),
+    update: vi.fn(),
+    updateMany: vi.fn(async () => ({ count: 1 })),
+    deleteMany: vi.fn(),
+  });
+  const db = {
+    landingPage: table(),
+    servicePackage: table(),
+    caseStudy: table(),
+    project: table(),
+    proofMetric: table(),
+    clientLogo: table(),
+    testimonial: table(),
+    lead: table(),
+    $transaction: vi.fn(async (run: (tx: unknown) => unknown) => run(db)),
+  };
+  return { db, invalidate: vi.fn() };
+});
+
+vi.mock("@workspace/database/client", () => ({ default: db, Prisma: {} }));
+vi.mock("@workspace/email/resend/index", () => ({ sendSupportEmail: vi.fn() }));
+vi.mock("next/cache", () => ({ unstable_cache: (run: unknown) => run }));
+vi.mock("next/headers", () => ({ headers: vi.fn() }));
+vi.mock("@/server/ratelimit", () => ({ getRatelimit: vi.fn() }));
+vi.mock("@/lib/auth/admin-session", () => ({ hasValidAdminSession: vi.fn() }));
+vi.mock("@/lib/functions/cms-cache", () => ({
+  LANDING_PAGE_CACHE_TAG: "landing-page",
+  invalidateLandingPageCache: invalidate,
+}));
+
+import { createCallerFactory } from "@/trpc/init";
+
+import { conversionRouter } from "./conversionProcedures";
+
+const callAs = (isAdmin: boolean) =>
+  createCallerFactory(conversionRouter)({ userId: "test", isAdmin });
+const admin = callAs(true);
+
+const saves = {
+  services: () => admin.updateServicePackages({ servicePackages: [] }),
+  "case studies": () => admin.updateCaseStudies({ caseStudies: [] }),
+  projects: () => admin.updatePortfolioProjects({ portfolioProjects: [] }),
+  proof: () => admin.updateProofMetrics({ proofMetrics: [] }),
+  "social proof": () =>
+    admin.updateSocialProof({ clientLogos: [], testimonials: [] }),
+  settings: () =>
+    admin.updateConversionSettings({
+      responseTime: "Soon",
+      processSteps: [],
+      founderTimeline: [],
+      founderSocialLinks: [],
+    }),
+};
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("the copy of the landing page that visitors share", () => {
+  it.each(Object.entries(saves))("is cleared after saving %s", async (_, save) => {
+    await save();
+    expect(invalidate).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays when a save fails or is not allowed", async () => {
+    db.$transaction.mockRejectedValueOnce(new Error("Database is down"));
+    await expect(saves.proof()).rejects.toThrow("Database is down");
+    await expect(
+      callAs(false).updateProofMetrics({ proofMetrics: [] }),
+    ).rejects.toThrow("admin session");
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+
+  it("stays when only an enquiry changes", async () => {
+    await admin.updateLead({ id: "1", status: "NEW", priority: "LOW" });
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+});

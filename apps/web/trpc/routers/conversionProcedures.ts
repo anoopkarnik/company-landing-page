@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import db, { Prisma } from "@workspace/database/client";
+import { unstable_cache } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 
@@ -7,6 +8,10 @@ import { sendSupportEmail } from "@workspace/email/resend/index";
 import { getRatelimit } from "@/server/ratelimit";
 import { portfolioScreenshotsSchema } from "@/lib/zod/cms";
 import { SERVICE_LEVELS } from "@/lib/service-packages";
+import {
+  LANDING_PAGE_CACHE_TAG,
+  invalidateLandingPageCache,
+} from "@/lib/functions/cms-cache";
 import { preview } from "@/lib/functions/landing-content";
 import {
   adminProcedure,
@@ -291,9 +296,21 @@ const EMPTY_CONVERSION_DATA: Record<string, unknown> = {
   verifiedTestimonials: [],
 };
 
+/**
+ * Visitors share one copy, so the page does not wait for the database. Saving
+ * in the admin clears it at once; the minute is for scripts, which cannot.
+ */
+const sharedConversionData = unstable_cache(
+  buildPublicConversionData,
+  [`${LANDING_PAGE_CACHE_TAG}:conversion`],
+  { revalidate: 60, tags: [LANDING_PAGE_CACHE_TAG] },
+);
+
 export async function getPublicConversionData() {
   try {
-    return await buildPublicConversionData();
+    return process.env.NODE_ENV === "production"
+      ? await sharedConversionData()
+      : await buildPublicConversionData();
   } catch (error) {
     console.error(
       "[conversion] Failed to load public conversion data; serving empty fallback so the landing page still renders",
@@ -964,6 +981,13 @@ async function getAdminConversionData() {
   return { landingPage, servicePackages, caseStudies, portfolioProjects, proofMetrics, clientLogos, testimonials, leads };
 }
 
+/** For saving what visitors see: clears the copy they share afterwards. */
+const publishingProcedure = adminProcedure.use(async ({ next }) => {
+  const result = await next();
+  if (result.ok) await invalidateLandingPageCache();
+  return result;
+});
+
 export const conversionRouter = createTRPCRouter({
   getPublicConversionData: baseProcedure.query(getPublicConversionData),
   listCaseStudies: baseProcedure.query(getPublicCaseStudies),
@@ -972,37 +996,37 @@ export const conversionRouter = createTRPCRouter({
     .query(({ input }) => getPublicCaseStudyBySlug(input.slug)),
   createLead: baseProcedure.input(leadInputSchema).mutation(({ input }) => createLead(input)),
   getAdminConversionData: adminProcedure.query(getAdminConversionData),
-  updateServicePackages: adminProcedure
+  updateServicePackages: publishingProcedure
     .input(z.object({ servicePackages: z.array(servicePackageSchema).max(100) }))
     .mutation(async ({ input }) => {
       await replaceServicePackages(input.servicePackages);
       return { success: true };
     }),
-  updateCaseStudies: adminProcedure
+  updateCaseStudies: publishingProcedure
     .input(z.object({ caseStudies: z.array(caseStudySchema).max(100) }))
     .mutation(async ({ input }) => {
       await replaceCaseStudies(input.caseStudies);
       return { success: true };
     }),
-  updatePortfolioProjects: adminProcedure
+  updatePortfolioProjects: publishingProcedure
     .input(z.object({ portfolioProjects: z.array(portfolioProjectSchema).max(500) }))
     .mutation(async ({ input }) => {
       await replacePortfolio(input.portfolioProjects);
       return { success: true };
     }),
-  updateProofMetrics: adminProcedure
+  updateProofMetrics: publishingProcedure
     .input(z.object({ proofMetrics: z.array(proofMetricSchema).max(100) }))
     .mutation(async ({ input }) => {
       await replaceProofMetrics(input.proofMetrics);
       return { success: true };
     }),
-  updateSocialProof: adminProcedure
+  updateSocialProof: publishingProcedure
     .input(z.object({ clientLogos: z.array(clientLogoSchema).max(100), testimonials: z.array(testimonialSchema).max(200) }))
     .mutation(async ({ input }) => {
       await replaceSocialProof(input);
       return { success: true };
     }),
-  updateConversionSettings: adminProcedure
+  updateConversionSettings: publishingProcedure
     .input(conversionSettingsSchema)
     .mutation(async ({ input }) => {
       const landingPage = await getLandingPage();
