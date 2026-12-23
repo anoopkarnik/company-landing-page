@@ -12,6 +12,7 @@ import type {
 import { embedUrl } from "./BookingSection";
 import { ConversionHero } from "./ConversionHero";
 import { Headline, splitHeadline } from "./Headline";
+import { OutputSample, type SampleKind } from "./OutputSample";
 import { PortfolioExplorer } from "./PortfolioExplorer";
 import { ProofSection } from "./ProofSection";
 import { lowestPrice, QuestionsSection } from "./QuestionsSection";
@@ -114,6 +115,32 @@ describe("work", () => {
       title: "unknown",
       summary: "From the CMS",
     });
+  });
+});
+
+describe("output samples", () => {
+  const kinds: SampleKind[] = ["sheet", "report", "order"];
+
+  it("belong to the written stories, not to another company's projects", () => {
+    const slugs = WORK_STORIES.map((story) => study(story.slug));
+    expect(chooseStories(slugs).map((story) => story.sample)).toEqual(kinds);
+    expect(chooseStories([study("alpha")])[0].sample).toBeUndefined();
+  });
+
+  it.each(kinds)("say that the %s is made up", (kind) => {
+    const caption = render(OutputSample, { kind }).split("<figcaption")[1];
+    expect(caption).toMatch(/sample/i);
+    expect(caption).toContain("made-up");
+  });
+
+  it("add up", () => {
+    const text = (kind: SampleKind) =>
+      render(OutputSample, { kind }).replace(/<[^>]+>/g, " ");
+    const amounts = (text("order").match(/\$[\d.]+/g) ?? []).map((amount) =>
+      Number(amount.slice(1)),
+    );
+    const total = Math.max(...amounts);
+    expect(amounts.reduce((sum, amount) => sum + amount, -total)).toBe(total);
   });
 });
 

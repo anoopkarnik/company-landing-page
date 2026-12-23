@@ -16,6 +16,7 @@ import {
   SectionHeading,
   shortTitle,
 } from "./ConversionPrimitives";
+import { OutputSample, type SampleKind } from "./OutputSample";
 import { cn } from "@workspace/ui/lib/utils";
 
 type Story = {
@@ -24,6 +25,7 @@ type Story = {
   title: string;
   before?: string;
   after?: string;
+  sample?: SampleKind;
   fact?: string;
   note?: string;
 };
@@ -124,7 +126,7 @@ function StoryRow({ story }: { story: Story }) {
   return (
     <article
       ref={row}
-      className="container grid items-center gap-x-12 gap-y-4 py-12 lg:min-h-[86svh] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:py-10"
+      className="container grid items-center gap-x-12 gap-y-4 py-12 lg:min-h-[86svh] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:py-16"
     >
       <div className={cn("max-w-xl", OVER_SCENE)}>
         <h3 className="flex flex-wrap items-center gap-x-4 gap-y-2 text-lg font-medium text-muted-foreground">
@@ -150,6 +152,11 @@ function StoryRow({ story }: { story: Story }) {
               <dd className="mt-1 line-clamp-5 text-pretty font-display text-3xl font-semibold leading-[1.12] tracking-[-0.015em] sm:text-4xl">
                 {story.after}
               </dd>
+              {story.sample ? (
+                <dd className="mt-6">
+                  <OutputSample kind={story.sample} />
+                </dd>
+              ) : null}
             </div>
           ) : null}
         </dl>
