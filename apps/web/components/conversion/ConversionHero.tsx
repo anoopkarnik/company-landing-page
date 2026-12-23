@@ -83,7 +83,7 @@ function HeroDemo({ caseStudies }: { caseStudies: PublicCaseStudy[] }) {
           formation="funnel"
           firstView
           labels={steps}
-          className="h-[min(104vw,30rem)] -translate-x-10 lg:h-full"
+          className="h-[min(100vw,30rem)] -translate-x-10 lg:h-full"
         />
       </div>
       <p className="sr-only">Steps in this project: {steps.join(", ")}.</p>
@@ -106,7 +106,7 @@ function HeroDemo({ caseStudies }: { caseStudies: PublicCaseStudy[] }) {
                 });
               }}
               className={cn(
-                "cursor-pointer rounded-full px-4 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                "cursor-pointer whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:px-4",
                 index === selected
                   ? "bg-foreground text-background"
                   : "text-muted-foreground hover:text-foreground",

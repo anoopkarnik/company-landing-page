@@ -15,7 +15,16 @@ const CORNERS = [
 ] as const;
 /** Same moment as the live scene's first frame (START_TIME in engine.ts). */
 const MOMENT = 12.5;
-const SHADES = 5;
+
+/** Tiles share a few colors, so a whole color can be drawn as one path. */
+function fillOf(order: number, dim: number) {
+  const done = Math.round(order * 4) * 25;
+  const quiet = Math.round(dim * 10) * 10;
+  const color = `color-mix(in srgb, var(--scene-done, #22bef8) ${done}%, var(--scene-raw, #ea22e9))`;
+  return quiet
+    ? `color-mix(in srgb, var(--background) ${quiet}%, ${color})`
+    : color;
+}
 
 const point = (x: number, y: number) => `${x.toFixed(3)} ${y.toFixed(3)}`;
 
@@ -26,21 +35,19 @@ const point = (x: number, y: number) => `${x.toFixed(3)} ${y.toFixed(3)}`;
  */
 export function SceneStill({
   formation,
-  count = 120,
   progress = 0.7,
   plates = 0,
   className,
 }: {
   formation: FormationId;
-  count?: number;
   progress?: number;
   plates?: number;
   className?: string;
 }) {
-  const { size, place } = FORMATIONS[formation];
+  const { size, place, still: count } = FORMATIONS[formation];
   const view = viewOf(formation);
   const tile = createTile();
-  const paths = Array.from({ length: SHADES }, () => [] as string[]);
+  const paths = new Map<string, string[]>();
 
   for (let index = 0; index < count; index++) {
     place(tile, index, {
@@ -58,8 +65,9 @@ export function SceneStill({
       const flat = flatten(view, tile.x + x, tile.y + y, tile.z + z);
       return point(flat.x, flat.y);
     });
-    const shade = Math.round(tile.order * (1 - tile.dim * 0.8) * (SHADES - 1));
-    paths[shade].push(`M${outline.join("L")}Z`);
+    const fill = fillOf(tile.order, tile.dim);
+    if (!paths.has(fill)) paths.set(fill, []);
+    paths.get(fill).push(`M${outline.join("L")}Z`);
   }
 
   const sheets = funnelPlates(plates).map(({ y, half }) =>
@@ -90,15 +98,12 @@ export function SceneStill({
           strokeWidth="0.006"
         />
       ))}
-      {paths.map((shapes, shade) => (
+      {[...paths].map(([fill, shapes]) => (
         <path
-          key={shade}
+          key={fill}
           suppressHydrationWarning
           d={shapes.join("")}
-          style={{
-            fill: `color-mix(in srgb, var(--scene-done, #22bef8) ${(shade / (SHADES - 1)) * 100}%, var(--scene-raw, #ea22e9))`,
-            stroke: "var(--background)",
-          }}
+          style={{ fill, stroke: "var(--background)" }}
           strokeWidth="0.006"
           strokeLinejoin="round"
         />

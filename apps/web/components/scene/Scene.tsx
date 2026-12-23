@@ -229,8 +229,8 @@ export function SceneStage({
                 transform: `translate(${(left * 100).toFixed(2)}cqw, ${(top * 100).toFixed(2)}cqh)`,
               }}
             >
-              <span className="flex -translate-y-1/2 items-center gap-2 whitespace-nowrap text-sm font-medium text-foreground">
-                <span className="h-px w-5 bg-foreground/50" />
+              <span className="flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-foreground sm:gap-2">
+                <span className="h-px w-3 bg-foreground/50 sm:w-5" />
                 {names[index]}
               </span>
             </li>

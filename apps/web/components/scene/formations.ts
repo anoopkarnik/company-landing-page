@@ -60,6 +60,8 @@ type Formation = {
   size: readonly [width: number, height: number];
   /** Camera angle: rotation around the horizontal, then the vertical axis. */
   tilt: readonly [x: number, y: number];
+  /** Tiles in the still image: enough to read the shape, few to download. */
+  still: number;
   place: (tile: Tile, index: number, scene: SceneInput) => void;
 };
 
@@ -375,12 +377,22 @@ function placeCalendar(tile: Tile, index: number, scene: SceneInput) {
 }
 
 export const FORMATIONS = {
-  funnel: { size: [2.6, 3.4], tilt: [0.5, -0.66], place: placeFunnel },
-  sheet: { size: [2.4, 2.4], tilt: [0.2, -0.46], place: placeSheet },
-  bars: { size: [2.4, 2.4], tilt: [0.24, -0.5], place: placeBars },
-  voice: { size: [2.7, 2.2], tilt: [0.14, -0.38], place: placeVoice },
-  odds: { size: [2.5, 2.5], tilt: [0.16, 0.4], place: placeOdds },
-  calendar: { size: [2.4, 1.9], tilt: [0.42, -0.4], place: placeCalendar },
+  funnel: {
+    size: [2.6, 3.4],
+    tilt: [0.5, -0.66],
+    still: 120,
+    place: placeFunnel,
+  },
+  sheet: { size: [2.4, 2.4], tilt: [0.2, -0.46], still: 120, place: placeSheet },
+  bars: { size: [2.4, 2.4], tilt: [0.24, -0.5], still: 120, place: placeBars },
+  voice: { size: [2.7, 2.2], tilt: [0.14, -0.38], still: 120, place: placeVoice },
+  odds: { size: [2.5, 2.5], tilt: [0.16, 0.4], still: 120, place: placeOdds },
+  calendar: {
+    size: [2.4, 1.9],
+    tilt: [0.42, -0.4],
+    still: DAYS,
+    place: placeCalendar,
+  },
 } satisfies Record<string, Formation>;
 
 export type FormationId = keyof typeof FORMATIONS;
