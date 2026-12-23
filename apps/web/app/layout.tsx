@@ -17,6 +17,15 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { TRPCReactProvider } from "@/trpc/client";
 import Support from "@/blocks/support/Support";
 
+// Either name works. The NEXT_PUBLIC_ one is fixed at build time; the plain one
+// is also read when the server starts.
+const googleAnalyticsId = (
+  process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_MEASUREMENT_ID ||
+  process.env.GOOGLE_ANALYTICS_MEASUREMENT_ID
+)?.trim();
+// Vercel serves this script only on its own hosting; elsewhere it is a 404.
+const onVercel = Boolean(process.env.VERCEL);
+
 const publicUrl = process.env.NEXT_PUBLIC_URL || "https://bayesian-labs.com";
 
 export const metadata: Metadata = {
@@ -71,12 +80,10 @@ export default function RootLayout({
             {children}
             <Support />
             <Toaster />
-            <Analytics />
-            {process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_MEASUREMENT_ID && (
-              <GoogleAnalytics
-                gaId={process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_MEASUREMENT_ID}
-              />
-            )}
+            {onVercel ? <Analytics /> : null}
+            {googleAnalyticsId ? (
+              <GoogleAnalytics gaId={googleAnalyticsId} />
+            ) : null}
           </ThemeProvider>
         </TRPCReactProvider>
       </body>
