@@ -6,6 +6,12 @@ import { PrismaClient, type Prisma } from "@workspace/database/client";
 
 import { lifeOsCaseStudy } from "../lib/constants/case-studies/life-os";
 import { saasForgeCaseStudy } from "../lib/constants/case-studies/saas-forge";
+import {
+  LANDING_COPY,
+  PROJECT_DESCRIPTIONS,
+  PROOF_METRICS,
+  SERVICE_PACKAGES,
+} from "../lib/constants/landing-content";
 
 import { portfolioScreenshotsSchema } from "../lib/zod/cms";
 
@@ -351,101 +357,23 @@ const socialLinks = [
 await cmsDb.landingPage.update({
   where: { id: landingPage.id },
   data: {
+    ...LANDING_COPY,
     logo: "/logo.png",
     darkLogo: "/logo.png",
     heroEyebrow: "AI automation · MVPs · data systems",
-    tagline: "AI automation and production-ready products, built end-to-end",
     targetAudience: "Founders and operations teams",
-    valueProposition:
-      "I design, build, and ship AI automations, n8n workflows, full-stack MVPs, and data integrations without the handoff overhead of a large agency.",
     description:
       "Turn a manual workflow or product idea into a reliable deployed system—from discovery and architecture through implementation, launch, and handover.",
     availability: "Accepting selected client projects",
     responseTime: "Replies within 1 business day",
-    primaryCtaLabel: "Start a project",
-    primaryCtaLink: "#start-project",
-    secondaryCtaLabel: "View client work",
-    secondaryCtaLink: "#case-studies",
     donateNowLink: null,
     trustHeading: "Selected client and product work",
     proofHeading: "Evidence, not promises",
-    servicePackagesHeading: "Ways I can help",
-    servicePackagesDescription:
-      "Focused engagements with clear deliverables, practical timelines, and production handover.",
-    caseStudiesHeading: "Client problems turned into working systems",
-    caseStudiesDescription:
-      "A selection of public and anonymized work across automation, AI, full-stack products, and data engineering.",
-    portfolioHeading: "Selected work",
-    portfolioDescription:
-      "Filter a curated set of client work, products, open-source builds, and experiments.",
-    processHeading: "A direct path from problem to production",
-    processDescription:
-      "You work directly with the person designing and building the system.",
-    processSteps: [
-      {
-        title: "Discover",
-        description:
-          "Clarify the business problem, users, constraints, success measure, and smallest valuable scope.",
-      },
-      {
-        title: "Design",
-        description:
-          "Map the workflow, architecture, data boundaries, milestones, and delivery plan before implementation.",
-      },
-      {
-        title: "Build",
-        description:
-          "Ship in visible increments with working demos, practical feedback loops, tests, and deployment automation.",
-      },
-      {
-        title: "Launch & hand over",
-        description:
-          "Deploy, document, train your team, measure the outcome, and agree on any ongoing support.",
-      },
-    ],
-    founderHeading: "Founder-led delivery",
     founderName: profile.fullName || profile.accountName,
-    founderTitle: "AI Automation & Full-Stack Product Builder",
-    founderShortBio:
-      profile.details ||
-      "I take ideas from ambiguous requirements to deployed products with a builder's bias and a researcher's mindset.",
     founderLongBio: profile.journey || profile.about,
     founderImageUrl: profile.profileImage,
-    founderEducation:
-      "M.S. Computer Science (AI), IIIT Hyderabad · B.E. Mechanical Engineering, BITS Pilani",
     founderLocation: profile.location,
-    founderTimeline: [
-      {
-        label: "2015–2017",
-        title: "Analytics foundation",
-        description:
-          "Built an applied analytics foundation while working with enterprise data and product problems.",
-      },
-      {
-        label: "2018–2022",
-        title: "Computer Science & AI",
-        description:
-          "Completed an M.S. in Computer Science with an AI specialization at IIIT Hyderabad and worked on applied research systems.",
-      },
-      {
-        label: "2021–2024",
-        title: "Production engineering",
-        description:
-          "Built backend services, data platforms, AI assistants, and full-stack systems for healthcare products.",
-      },
-      {
-        label: "2025–Now",
-        title: "Bayesian Labs",
-        description:
-          "Founder-led delivery across AI automation, n8n, full-stack MVPs, and productized systems.",
-      },
-    ],
     founderSocialLinks: socialLinks,
-    leadHeading: "Tell me what you want to improve or launch",
-    leadDescription:
-      "Share the problem, current tools, budget range, and target timeline. I will reply with the most practical next step.",
-    leadSuccessMessage:
-      "Thanks—your project brief is in. I will reply within one business day.",
     seoTitle: "Bayesian Labs — AI Automation & Full-Stack Product Development",
     seoDescription:
       "AI automation, n8n workflows, production-ready MVPs, and data integrations built end-to-end for founders and operations teams.",
@@ -453,76 +381,15 @@ await cmsDb.landingPage.update({
   },
 });
 
-const servicePackages = [
-  {
-    slug: "ai-automation",
-    category: "Automation",
-    order: 0,
-    level: "basic",
-    title: "Workflow Automation",
-    shortDescription:
-      "Connect your everyday tools and automate repetitive tasks, with clear alerts and human approval when a workflow needs your team's attention.",
-    idealFor:
-      "Teams spending too much time copying information between emails, spreadsheets, CRMs, and internal tools.",
-    deliverables: [
-      "A practical plan for the workflows to automate",
-      "Connected workflows built with n8n or custom code",
-      "AI steps to extract, classify, or generate information",
-      "Automatic retries, alerts, and approval steps",
-      "Deployment, documentation, and team handover",
-    ],
-    technologies: ["n8n", "AI/LLMs", "APIs", "PostgreSQL", "Next.js"],
-    timeline: "2–6 weeks",
-    ctaLabel: "Automate a workflow",
-    ctaLink: "#start-project",
-  },
-  {
-    slug: "mvp-development",
-    category: "Product Development",
-    order: 6,
-    level: "basic",
-    title: "MVP Launch",
-    shortDescription:
-      "Turn your validated idea into a working product, with a focused user experience, backend, and the essential services needed to launch.",
-    idealFor:
-      "Founders ready to launch their first product with one development partner handling the full build.",
-    deliverables: [
-      "A focused product scope and technical plan",
-      "A responsive interface for desktop and mobile",
-      "Backend APIs and a PostgreSQL database",
-      "Sign-in, billing, analytics, and email integration",
-      "Automated deployment, documentation, and handover",
-    ],
-    technologies: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "AI"],
-    timeline: "4–10 weeks",
-    ctaLabel: "Plan your MVP",
-    ctaLink: "#start-project",
-  },
-  {
-    slug: "data-ai-integration",
-    category: "Data & AI",
-    order: 3,
-    level: "basic",
-    title: "Data Integration & AI Tools",
-    shortDescription:
-      "Connect scattered data sources and bring useful AI features into your existing tools, from document extraction to search and assistants.",
-    idealFor:
-      "Product and operations teams that need connected data or a focused AI feature within their current systems.",
-    deliverables: [
-      "A review of your data sources, flows, and quality",
-      "Pipelines to collect and validate incoming data",
-      "Document extraction, search, or AI assistant integration",
-      "Monitoring and error handling",
-      "Performance testing and technical documentation",
-    ],
-    technologies: ["Python", "Kafka", "PostgreSQL", "OCR", "LLMs"],
-    timeline: "3–8 weeks",
-    ctaLabel: "Connect your data",
-    ctaLink: "#start-project",
-  },
-];
+// Only the first package of each original category. The others are managed in
+// the admin panel, so one that was removed there does not come back.
+const syncedServices = ["ai-automation", "data-ai-integration", "mvp-development"];
+const servicePackages = SERVICE_PACKAGES.flatMap((service, order) =>
+  syncedServices.includes(service.slug) ? [{ ...service, order }] : [],
+);
 
-for (const service of servicePackages) {
+// Prices are set once, and afterwards belong to the admin panel.
+for (const { priceFrom, ...service } of servicePackages) {
   await cmsDb.servicePackage.upsert({
     where: {
       landingPageId_slug: {
@@ -533,6 +400,8 @@ for (const service of servicePackages) {
     update: { ...service, isFeatured: true, isPublished: true },
     create: {
       ...service,
+      priceFrom,
+      ctaLink: "#start-project",
       isFeatured: true,
       isPublished: true,
       landingPageId: landingPage.id,
@@ -579,7 +448,9 @@ for (const [order, projectName] of selectedProjectNames.entries()) {
   const title = override?.title ?? project.name;
   const slug = override?.slug ?? slugify(project.name);
   const description =
-    override?.description ?? plainSummary(project.description, project.name);
+    PROJECT_DESCRIPTIONS[slug] ??
+    override?.description ??
+    plainSummary(project.description, project.name);
   const type = override?.type ?? project.projectTypes.join(", ");
   const category = override?.category ?? portfolioCategory(project);
   const clientName = override?.clientName ?? approvedClientName(project);
@@ -1077,49 +948,17 @@ await cmsDb.proofMetric.deleteMany({
   where: { landingPageId: landingPage.id },
 });
 await cmsDb.proofMetric.createMany({
-  data: [
-    {
-      landingPageId: landingPage.id,
-      value: "80%",
-      label: "fewer data-related bugs",
-      context: "FHIR validation service",
-      source: "LifeForge project record",
-      verificationStatus: "VERIFIED",
-      isPublished: true,
-      order: 0,
-      sourceProjectId: syncedProjects.get("Fhir Data Validation Service"),
-    },
-    {
-      landingPageId: landingPage.id,
-      value: "144",
-      label: "projects documented",
-      context: "Across AI, automation, full-stack, data, and product work",
-      source: "LifeForge portfolio",
-      verificationStatus: "VERIFIED",
-      isPublished: true,
-      order: 1,
-    },
-    {
-      landingPageId: landingPage.id,
-      value: "5",
-      label: "freelance builds",
-      context: "Client engagements recorded in LifeForge",
-      source: "LifeForge portfolio",
-      verificationStatus: "VERIFIED",
-      isPublished: true,
-      order: 2,
-    },
-    {
-      landingPageId: landingPage.id,
-      value: "6%",
-      label: "tracking accuracy improvement",
-      context: "Air-surveillance ML project recorded in LifeForge",
-      source: "LifeForge project record",
-      verificationStatus: "VERIFIED",
-      isPublished: true,
-      order: 3,
-    },
-  ],
+  data: PROOF_METRICS.map((metric, order) => ({
+    ...metric,
+    landingPageId: landingPage.id,
+    verificationStatus: "VERIFIED",
+    isPublished: true,
+    order,
+    sourceProjectId:
+      metric.value === "80%"
+        ? syncedProjects.get("Fhir Data Validation Service")
+        : undefined,
+  })),
 });
 
 // Existing template testimonials are deliberately not treated as client proof.
@@ -1166,7 +1005,7 @@ console.table({
   portfolioProjectsPublished: syncedProjects.size,
   servicePackagesPublished: servicePackages.length,
   caseStudiesPublished: caseStudies.length,
-  proofMetricsPublished: 4,
+  proofMetricsPublished: PROOF_METRICS.length,
   redisCacheInvalidated,
   signedOrPrivateMediaExcluded: projects.reduce(
     (total, project) =>
