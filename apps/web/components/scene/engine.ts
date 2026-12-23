@@ -155,9 +155,13 @@ export function startScene(
   const pose = createTile();
 
   function readColors() {
-    const style = getComputedStyle(document.documentElement);
-    const read = (name: string, fallback: string) =>
-      parseColor(style.getPropertyValue(name), fallback);
+    // Most themes write their colors as `oklch(…)`. The browser converts them:
+    // it reports every mix in sRGB in one form. The canvas holds no text, so
+    // its text color is free for that.
+    const read = (name: string, fallback: string) => {
+      canvas.style.color = `color-mix(in srgb, var(${name}, ${fallback}) 100%, transparent)`;
+      return parseColor(getComputedStyle(canvas).color, fallback);
+    };
     return {
       dark: document.documentElement.classList.contains("dark"),
       raw: read("--scene-raw", "#ea22e9"),

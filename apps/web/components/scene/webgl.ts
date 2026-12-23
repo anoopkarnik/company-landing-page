@@ -1,4 +1,5 @@
 /** The small part of WebGL2 the scene needs, without a 3D library. */
+import { clamp } from "./math";
 
 export function createProgram(
   gl: WebGL2RenderingContext,
@@ -107,8 +108,15 @@ export function slabGeometry() {
   };
 }
 
-/** `#rrggbb` to three numbers from 0 to 1. */
+/**
+ * Three numbers from 0 to 1, out of `#rrggbb` or the form in which browsers
+ * report a mix in sRGB. Vivid colors come out of a mix slightly beyond 1.
+ */
 export function parseColor(value: string, fallback: string) {
-  const hex = /^#[0-9a-f]{6}$/i.test(value.trim()) ? value.trim() : fallback;
-  return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
+  const mix = /^color\(srgb ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+)/.exec(value);
+  if (mix) return mix.slice(1).map((part) => clamp(Number(part)));
+  const hex = /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+  return [1, 3, 5].map(
+    (start) => parseInt(hex.slice(start, start + 2), 16) / 255,
+  );
 }
