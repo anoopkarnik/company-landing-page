@@ -47,6 +47,28 @@ const NEW_PICTURES: Record<string, ProjectPicture> = {
     alt: "The Ekarvo website on a computer and a phone: a green wave of light turns into an orange one, and Pulse shows next week's requests",
     illustration: false,
   },
+  "https://bayesian-labs.com/case-studies/covers/screen-time-control.jpg": {
+    src: "/case-studies/covers/screen-time-control.jpg",
+    alt: "Charts of a week's screen time, a phone with daily limits, and a browser page that calls a break with a countdown",
+    illustration: false,
+  },
+  "https://bayesian-labs.com/case-studies/covers/build-in-public-videos.jpg": {
+    src: "/case-studies/covers/build-in-public-videos.jpg",
+    alt: "Five frames of a short product film, led by the question: how much of your week did you actually finish?",
+    illustration: false,
+  },
+  "https://bayesian-labs.com/case-studies/covers/job-application-assistant.jpg":
+    {
+      src: "/case-studies/covers/job-application-assistant.jpg",
+      alt: "A saved job with its results, next to an application for a senior engineer role and the button that drafts its documents",
+      illustration: false,
+    },
+  "https://bayesian-labs.com/case-studies/covers/strength-flexibility-endurance-training.jpg":
+    {
+      src: "/case-studies/covers/strength-flexibility-endurance-training.jpg",
+      alt: "Cards with fitness levels from 1 to 10, in front of radar charts for strength and flexibility",
+      illustration: false,
+    },
   // Uploaded twice: for the case study and for the project.
   [`${UPLOADS}/1788348523913-jlp9nqf-hrshikers.png`]: hrsHikers,
   [`${UPLOADS}/1788348557972-celxv4m-hrshikers.png`]: hrsHikers,

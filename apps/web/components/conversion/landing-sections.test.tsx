@@ -2,7 +2,11 @@ import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { OTHER_WORK, WORK_STORIES } from "@/lib/constants/landing-story";
+import {
+  OTHER_WORK,
+  OWN_COMPANY_WORK,
+  WORK_STORIES,
+} from "@/lib/constants/landing-story";
 import type {
   PublicCaseStudy,
   PublicHero,
@@ -22,7 +26,11 @@ const render = <P extends object>(component: ComponentType<P>, props: P) =>
   renderToStaticMarkup(createElement(component, props));
 
 const study = (slug: string, extra: Partial<PublicCaseStudy> = {}) =>
-  ({ slug, title: `${slug}: a longer explanation`, ...extra }) as PublicCaseStudy;
+  ({
+    slug,
+    title: `${slug}: a longer explanation`,
+    ...extra,
+  }) as PublicCaseStudy;
 
 describe("hero", () => {
   it("offers to show the work only when there is some", () => {
@@ -126,6 +134,27 @@ describe("the list of other work", () => {
     );
     expect(listed[0].title).toBe("Ekarvo");
   });
+
+  it("keeps work for the founder's own company in a group that says so", () => {
+    const own = OWN_COMPANY_WORK.map(({ slug }) => slug);
+    const all = [WORK_STORIES[0].slug, OTHER_WORK[0].slug, ...own].map((slug) =>
+      study(slug),
+    );
+    const listed = chooseOtherWork(all, chooseStories(all));
+    expect(listed.map((item) => item.study.slug)).toEqual([OTHER_WORK[0].slug]);
+
+    const html = render(WorkSection, { caseStudies: all });
+    const group = html.slice(
+      html.indexOf("Built for SaaS Forge, my own company"),
+    );
+    for (const slug of own) {
+      expect(html.split(`/case-studies/${slug}"`)).toHaveLength(2);
+      expect(group).toContain(`/case-studies/${slug}"`);
+    }
+    expect(
+      render(WorkSection, { caseStudies: [study(WORK_STORIES[0].slug)] }),
+    ).not.toContain("my own company");
+  });
 });
 
 describe("story pictures", () => {
@@ -217,7 +246,11 @@ describe("calendar", () => {
 });
 
 describe("smaller builds", () => {
-  const project = (index: number, category: string, caseStudySlug?: string) => ({
+  const project = (
+    index: number,
+    category: string,
+    caseStudySlug?: string,
+  ) => ({
     title: `Build ${index}`,
     category,
     caseStudySlug,

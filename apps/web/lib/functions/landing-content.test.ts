@@ -5,6 +5,7 @@ import {
   PROOF_METRICS,
   SERVICE_PACKAGES,
 } from "../constants/landing-content";
+import { OWN_COMPANY_WORK } from "../constants/landing-story";
 import {
   planLandingContent,
   planRestore,
@@ -36,14 +37,25 @@ const before = (): ContentRows => ({
       isFeatured: true,
       order: 4,
     },
-    { id: "svc-own", slug: "made-in-admin", title: "Mine", priceFrom: 42, order: 9 },
+    {
+      id: "svc-own",
+      slug: "made-in-admin",
+      title: "Mine",
+      priceFrom: 42,
+      order: 9,
+    },
   ],
   project: [
     { id: "p1", slug: "git-grasp", title: "Git Grasp", description: "🚀 Old" },
     { id: "p2", slug: "other", title: "Other", description: "Keep me" },
   ],
   footerLink: [
-    { id: "f1", title: "Github", href: "https://github.com/x", type: "Follow Us" },
+    {
+      id: "f1",
+      title: "Github",
+      href: "https://github.com/x",
+      type: "Follow Us",
+    },
     { id: "f2", title: "Twitter", href: "https://x.com/x", type: "Follow Us" },
   ],
   proofMetric: [
@@ -84,13 +96,15 @@ describe("a case study that is not published yet", () => {
       "life-os",
       "ekarvo",
       "hrs-hikers-website",
+      ...OWN_COMPANY_WORK.map(({ slug }) => slug),
     ]);
   });
 
   it("gives way to the published one", () => {
     vi.stubEnv("LANDING_CONTENT_PREVIEW", "true");
     const published = { slug: "ekarvo", isFeatured: true, order: 2 };
-    expect(preview.caseStudies([published])).toEqual([published]);
+    const shown = preview.caseStudies([published]);
+    expect(shown.filter(({ slug }) => slug === "ekarvo")).toEqual([published]);
   });
 });
 
@@ -119,7 +133,11 @@ describe("planLandingContent", () => {
 
   it("lists only the fields that differ", () => {
     const rows = before();
-    rows.landingPage[0] = { ...rows.landingPage[0], ...LANDING_COPY, tagline: "Old" };
+    rows.landingPage[0] = {
+      ...rows.landingPage[0],
+      ...LANDING_COPY,
+      tagline: "Old",
+    };
     const page = planLandingContent(rows).changes.find(
       (item) => item.table === "landingPage",
     );
@@ -199,7 +217,9 @@ describe("preview", () => {
   it("changes nothing unless it is switched on", () => {
     const rows = before();
     expect(preview.page(rows.landingPage[0])).toBe(rows.landingPage[0]);
-    expect(preview.services(rows.servicePackage as any)).toBe(rows.servicePackage);
+    expect(preview.services(rows.servicePackage as any)).toBe(
+      rows.servicePackage,
+    );
     expect(preview.proof(rows.proofMetric as any)).toBe(rows.proofMetric);
   });
 
@@ -224,8 +244,12 @@ describe("the service list", () => {
   it("has twelve packages whose prices rise within each category", () => {
     expect(SERVICE_PACKAGES).toHaveLength(12);
     expect(new Set(SERVICE_PACKAGES.map((item) => item.slug)).size).toBe(12);
-    for (const category of new Set(SERVICE_PACKAGES.map((item) => item.category))) {
-      const packages = SERVICE_PACKAGES.filter((item) => item.category === category);
+    for (const category of new Set(
+      SERVICE_PACKAGES.map((item) => item.category),
+    )) {
+      const packages = SERVICE_PACKAGES.filter(
+        (item) => item.category === category,
+      );
       expect(packages.map((item) => item.level)).toEqual([
         "basic",
         "medium",

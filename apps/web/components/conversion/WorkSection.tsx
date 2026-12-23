@@ -7,7 +7,12 @@ import { CmsImage } from "@/components/CmsImage";
 import type { FormationId } from "@/components/scene/formations";
 import { SceneStage } from "@/components/scene/Scene";
 import { trackConversionEvent } from "@/lib/analytics/conversion-events";
-import { OTHER_WORK, WORK_STORIES } from "@/lib/constants/landing-story";
+import {
+  OTHER_WORK,
+  OWN_COMPANY_WORK,
+  WORK_STORIES,
+  type OtherWork,
+} from "@/lib/constants/landing-story";
 import type { PublicCaseStudy } from "@/lib/ts-types/conversion";
 
 import {
@@ -56,17 +61,24 @@ export function chooseStories(caseStudies: PublicCaseStudy[]): Story[] {
 
 type Listing = { study: PublicCaseStudy; title: string; summary?: string };
 
+/** The case studies there are for a written list, in its order and words. */
+const findWritten = (caseStudies: PublicCaseStudy[], list: OtherWork[]) =>
+  list.flatMap(({ slug, ...words }): Listing[] => {
+    const study = caseStudies.find((item) => item.slug === slug);
+    return study ? [{ study, ...words }] : [];
+  });
+
 /** What is left, in the written order and words where there are any. */
 export function chooseOtherWork(
   caseStudies: PublicCaseStudy[],
   stories: Story[],
 ): Listing[] {
-  const told = new Set(stories.map((story) => story.study.slug));
+  const told = new Set([
+    ...stories.map((story) => story.study.slug),
+    ...OWN_COMPANY_WORK.map(({ slug }) => slug),
+  ]);
   const left = caseStudies.filter((study) => !told.has(study.slug));
-  const written = OTHER_WORK.flatMap(({ slug, ...words }) => {
-    const study = left.find((item) => item.slug === slug);
-    return study ? [{ study, ...words }] : [];
-  });
+  const written = findWritten(left, OTHER_WORK);
   const rest = left
     .filter((study) => written.every((item) => item.study !== study))
     .map((study) => ({
@@ -88,6 +100,7 @@ export function WorkSection({
 }) {
   const stories = chooseStories(caseStudies);
   const others = chooseOtherWork(caseStudies, stories);
+  const own = findWritten(caseStudies, OWN_COMPANY_WORK);
   if (stories.length === 0) return null;
 
   return (
@@ -110,7 +123,9 @@ export function WorkSection({
           <StoryRow key={story.study.slug} story={story} />
         ))}
       </section>
-      {others.length > 0 ? <AlsoBuilt listings={others} /> : null}
+      {others.length + own.length > 0 ? (
+        <AlsoBuilt listings={others} own={own} />
+      ) : null}
     </>
   );
 }
@@ -168,8 +183,8 @@ function StoryRow({ story }: { story: Story }) {
             {story.fact ? <p className="text-pretty">{story.fact}</p> : null}
             {tools.length > 0 ? (
               <p>
-                Built with{" "}
-                {new Intl.ListFormat("en").format(tools.slice(0, 5))}.
+                Built with {new Intl.ListFormat("en").format(tools.slice(0, 5))}
+                .
               </p>
             ) : null}
           </div>
@@ -192,7 +207,10 @@ function StoryRow({ story }: { story: Story }) {
   );
 }
 
-function AlsoBuilt({ listings }: { listings: Listing[] }) {
+const trackOpened = (slug: string) =>
+  trackConversionEvent("case_study_opened", { slug, location: "other_work" });
+
+function AlsoBuilt({ listings, own }: { listings: Listing[]; own: Listing[] }) {
   return (
     <section
       id="selected-work"
@@ -238,12 +256,7 @@ function AlsoBuilt({ listings }: { listings: Listing[] }) {
                   <Link
                     href={`/case-studies/${study.slug}`}
                     className="outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring group-hover:text-primary"
-                    onClick={() =>
-                      trackConversionEvent("case_study_opened", {
-                        slug: study.slug,
-                        location: "other_work",
-                      })
-                    }
+                    onClick={() => trackOpened(study.slug)}
                   >
                     {title}
                   </Link>
@@ -262,7 +275,48 @@ function AlsoBuilt({ listings }: { listings: Listing[] }) {
             </li>
           ))}
         </ul>
+        {own.length > 0 ? <OwnCompanyWork listings={own} /> : null}
       </div>
     </section>
+  );
+}
+
+function OwnCompanyWork({ listings }: { listings: Listing[] }) {
+  return (
+    <>
+      <h3 className="mt-16 font-display text-2xl font-semibold tracking-[-0.01em] sm:text-3xl">
+        Built for SaaS Forge, my own company
+      </h3>
+      <ul className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2">
+        {listings.map(({ study, title, summary }) => (
+          <li key={study.slug} className="group relative">
+            {study.coverImageUrl ? (
+              <CmsImage
+                src={study.coverImageUrl}
+                alt=""
+                width={1200}
+                height={630}
+                sizes="(min-width: 640px) 36rem, 100vw"
+                className="aspect-[40/21] w-full rounded-2xl border bg-muted object-cover"
+              />
+            ) : null}
+            <h4 className="mt-5 font-display text-2xl font-semibold">
+              <Link
+                href={`/case-studies/${study.slug}`}
+                className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring group-hover:text-primary"
+                onClick={() => trackOpened(study.slug)}
+              >
+                {title}
+              </Link>
+            </h4>
+            {summary ? (
+              <p className="mt-2 text-pretty leading-7 text-muted-foreground">
+                {summary}
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

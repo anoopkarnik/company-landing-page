@@ -22,8 +22,74 @@ const diagram = (
 });
 
 const EXAMPLE = "Public example with made-up data.";
+const DEMO = "Screens from the public demo, with made-up data.";
+const FILM = "Frames from a finished film. The app data in it is made up.";
 
 const visuals: Record<string, CaseStudyVisualSpec> = {
+  "screen-time-usage": {
+    src: "/case-studies/screen-time-control/usage.jpg",
+    kind: "screenshot",
+    title: "One week, by category and by device",
+    alt: "Two charts of the same 24 hours: one split into categories such as development and entertainment, one split into browser, desktop and mobile.",
+    caption: DEMO,
+  },
+  "screen-time-break": {
+    src: "/case-studies/screen-time-control/session-break.jpg",
+    kind: "screenshot",
+    title: "A break after 30 minutes",
+    alt: "The page that replaces a blocked site: a session break with a countdown of 14 minutes, next to a phone that lists the daily limits.",
+    caption:
+      "The real browser page with example values, and the demo on a phone.",
+  },
+  "screen-time-rules": {
+    src: "/case-studies/screen-time-control/rules.jpg",
+    kind: "screenshot",
+    title: "Usage, schedules and limits on a phone",
+    alt: "Three phone screens: time per app, blocks scheduled for working hours, and daily limits per app and category.",
+    caption: DEMO,
+  },
+  "build-in-public-story": {
+    src: "/case-studies/build-in-public-videos/story.jpg",
+    kind: "screenshot",
+    title: "The question, the problem, the answer",
+    alt: "Three frames of a phone video: the question how much of your week did you actually finish, a drawing of habits and tasks kept in the head, and a grade.",
+    caption: FILM,
+  },
+  "build-in-public-proof": {
+    src: "/case-studies/build-in-public-videos/proof.jpg",
+    kind: "screenshot",
+    title: "Real cards, moving with the voice",
+    alt: "Three frames of a phone video: the app's daily overview, a habit that earns 36 points, and ten steps climbing towards a flag.",
+    caption: FILM,
+  },
+  "job-assistant-library": {
+    src: "/case-studies/job-application-assistant/library.jpg",
+    kind: "screenshot",
+    title: "The library of real experience",
+    alt: "A resume library with sections for work, projects and skills, and two saved jobs with their results.",
+    caption: "The public demo. The person and the companies are made up.",
+  },
+  "job-assistant-board": {
+    src: "/case-studies/job-application-assistant/applications.jpg",
+    kind: "screenshot",
+    title: "Every application, with its next date",
+    alt: "A board of job and freelance applications with their status and due date, and one opened below.",
+    caption: "The public demo. The person and the companies are made up.",
+  },
+  "fitness-tests": {
+    src: "/case-studies/strength-flexibility-endurance-training/tests.jpg",
+    kind: "screenshot",
+    title: "Strength, flexibility and endurance",
+    alt: "Three radar charts, one each for strength, flexibility and endurance, with the current level drawn inside the goal.",
+    caption: DEMO,
+  },
+  "fitness-tiers": {
+    src: "/case-studies/strength-flexibility-endurance-training/tiers.jpg",
+    kind: "screenshot",
+    title: "The next level is always in sight",
+    alt: "Three cards with levels: aerobic capacity at tier 5, resting heart rate at tier 6 and upper body endurance at tier 5, three reps short of the next.",
+    caption: DEMO,
+  },
   "ekarvo-pulse": {
     src: "/case-studies/ekarvo/pulse-forecast.jpg",
     kind: "screenshot",

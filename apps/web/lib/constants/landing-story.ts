@@ -6,10 +6,7 @@
  * Every line here is taken from the matching case study. Keep it that way: a
  * claim that is not in the case study does not belong on the landing page.
  */
-import type {
-  FormationId,
-  ProjectKind,
-} from "@/components/scene/formations";
+import type { FormationId, ProjectKind } from "@/components/scene/formations";
 
 export type WorkStory = {
   slug: string;
@@ -113,6 +110,34 @@ export const OTHER_WORK: OtherWork[] = [
     title: "SaaS Forge",
     summary:
       "My open-source starter for web, desktop and mobile products. Choose the modules you need and keep the code.",
+  },
+];
+
+/** Shown apart from the list above, under a heading that says whose it is. */
+export const OWN_COMPANY_WORK: OtherWork[] = [
+  {
+    slug: "build-in-public-videos",
+    title: "Build in public videos",
+    summary:
+      "Turns the day's work into a narrated film and a post for X, ready to check and publish.",
+  },
+  {
+    slug: "screen-time-control",
+    title: "Screen-time control",
+    summary:
+      "Tracks time on every device and blocks distractions with the same rules in the browser and on the phone.",
+  },
+  {
+    slug: "job-application-assistant",
+    title: "Job application assistant",
+    summary:
+      "Writes the resume and cover letter from a library of real experience, without inventing facts.",
+  },
+  {
+    slug: "strength-flexibility-endurance-training",
+    title: "Fitness training",
+    summary:
+      "Tests strength, flexibility and endurance, gives each a level and plans the next workout.",
   },
 ];
 
