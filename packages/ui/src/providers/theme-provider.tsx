@@ -7,7 +7,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme={typeof process !== 'undefined' ? process.env?.NEXT_PUBLIC_THEME_TYPE || "system" : "system"}
+      // Next only fills this in for the browser when it is written exactly so.
+      defaultTheme={process.env.NEXT_PUBLIC_THEME_TYPE || "system"}
       enableSystem
       disableTransitionOnChange
       enableColorScheme
