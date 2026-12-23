@@ -1,15 +1,11 @@
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  CheckCircle2,
-  PlayCircle,
-} from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { CmsImage } from "@/components/CmsImage";
+import { CtaLink } from "@/components/conversion/ConversionPrimitives";
 import FooterSection from "@/components/landing/FooterSection";
 import NavbarSection from "@/components/landing/NavbarSection";
 import { MdxContent } from "@/components/mdx/MdxContent";
@@ -33,7 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots: { index: false, follow: false },
     };
   }
-  const title = study.seoTitle || study.title;
+  // The layout adds the company name, and most CMS titles already carry it.
+  const title = (study.seoTitle || study.title).split(" | ")[0];
   const description = study.seoDescription || study.summary || undefined;
   return {
     title,
@@ -128,16 +125,15 @@ export default async function CaseStudyPage({ params }: Props) {
       <NavbarSection />
       <main className="flex-1">
         <article>
-          <header className="border-b bg-muted/20">
-            <div className="container py-14 sm:py-20">
+          <header className="border-b">
+            <div className="container py-10 sm:py-14">
               <Link
                 href="/case-studies"
                 className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
               >
-                <ArrowLeft className="size-4" aria-hidden="true" /> All case
-                studies
+                <ArrowLeft className="size-4" aria-hidden="true" /> All work
               </Link>
-              <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_0.85fr] lg:items-center">
+              <div className="mt-10 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
                 <div>
                   <div className="flex flex-wrap gap-2">
                     {study.clientName ? (
@@ -150,10 +146,10 @@ export default async function CaseStudyPage({ params }: Props) {
                       <Badge variant="outline">{study.timeline}</Badge>
                     ) : null}
                   </div>
-                  <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight sm:text-6xl">
+                  <h1 className="mt-6 text-balance font-display text-4xl font-semibold leading-[1.06] tracking-[-0.025em] sm:text-5xl">
                     {study.title}
                   </h1>
-                  <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
+                  <p className="mt-6 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground">
                     {study.summary}
                   </p>
                   <div className="mt-8 flex flex-wrap gap-3">
@@ -164,7 +160,7 @@ export default async function CaseStudyPage({ params }: Props) {
                           target="_blank"
                           rel="noreferrer noopener"
                         >
-                          View project <ArrowUpRight aria-hidden="true" />
+                          View the project
                         </a>
                       </Button>
                     ) : null}
@@ -175,22 +171,22 @@ export default async function CaseStudyPage({ params }: Props) {
                           target="_blank"
                           rel="noreferrer noopener"
                         >
-                          <PlayCircle aria-hidden="true" /> Watch demo
+                          Watch the demo
                         </a>
                       </Button>
                     ) : null}
                   </div>
                 </div>
                 {study.coverImageUrl ? (
-                  <div className="overflow-hidden rounded-3xl border bg-muted shadow-2xl">
+                  <div className="overflow-hidden rounded-2xl border bg-muted">
                     <CmsImage
                       src={study.coverImageUrl}
                       alt={`${study.title} preview`}
                       width={1200}
-                      height={750}
+                      height={630}
                       sizes="(min-width: 1024px) 600px, 100vw"
                       priority
-                      className="aspect-[16/10] h-full w-full object-cover"
+                      className="aspect-[40/21] w-full object-cover"
                     />
                   </div>
                 ) : null}
@@ -219,49 +215,43 @@ export default async function CaseStudyPage({ params }: Props) {
           <div
             className={`container grid gap-12 py-16 lg:py-20 ${visualLayout ? "" : "lg:grid-cols-[minmax(0,1fr)_280px]"}`}
           >
-            <div className="min-w-0 space-y-14">
+            <div className="min-w-0 space-y-16">
               <div className={visualLayout ? "hidden" : "lg:hidden"}>
                 <CaseStudyContents sections={sections} />
               </div>
               {study.challenge ? (
-                <CaseSection
-                  eyebrow="The problem"
-                  title="What needed to change"
-                >
+                <CaseSection id="the-problem" title="What needed to change">
                   <p className="max-w-4xl text-lg leading-8 text-muted-foreground">
                     {study.challenge}
                   </p>
                 </CaseSection>
               ) : null}
               {solution.compiledSource ? (
-                <CaseSection
-                  eyebrow="The build"
-                  title="Solution and implementation"
-                >
+                <CaseSection id="the-build" title="Solution and implementation">
                   <MdxArticle source={solution} wide={visualLayout} />
                 </CaseSection>
               ) : null}
               {contribution.compiledSource ? (
-                <CaseSection eyebrow="Contribution" title="What I owned">
+                <CaseSection id="contribution" title="What I owned">
                   <MdxArticle source={contribution} wide={visualLayout} />
                 </CaseSection>
               ) : null}
               {architecture.compiledSource ? (
                 <CaseSection
-                  eyebrow="Architecture"
+                  id="architecture"
                   title="How the system fits together"
                 >
                   <MdxArticle source={architecture} wide={visualLayout} />
                 </CaseSection>
               ) : null}
               {outcome.compiledSource ? (
-                <CaseSection eyebrow="Outcome" title="What the work changed">
+                <CaseSection id="outcome" title="What the work changed">
                   <MdxArticle source={outcome} wide={visualLayout} />
                 </CaseSection>
               ) : null}
               {study.gallery.length ? (
                 <CaseSection
-                  eyebrow="Visual evidence"
+                  id="visual-evidence"
                   title="Product and workflow views"
                 >
                   <div className="grid gap-5 sm:grid-cols-2">
@@ -302,11 +292,11 @@ export default async function CaseStudyPage({ params }: Props) {
               </div>
               {verifiedMetrics.length ? (
                 <div className="rounded-2xl border bg-card p-5">
-                  <h2 className="font-semibold">Project facts</h2>
+                  <h2 className="font-semibold">In numbers</h2>
                   <dl className="mt-4 space-y-5">
                     {verifiedMetrics.map((metric) => (
                       <div key={`${metric.value}-${metric.label}`}>
-                        <dd className="text-2xl font-bold text-primary">
+                        <dd className="font-display text-3xl font-semibold">
                           {metric.value}
                         </dd>
                         <dt className="mt-1 text-sm text-muted-foreground">
@@ -319,32 +309,27 @@ export default async function CaseStudyPage({ params }: Props) {
               ) : null}
               {study.technologies.length ? (
                 <div className="rounded-2xl border bg-card p-5">
-                  <h2 className="font-semibold">Technology</h2>
-                  <ul className="mt-4 space-y-2">
+                  <h2 className="font-semibold">Built with</h2>
+                  <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
                     {study.technologies.map((technology) => (
-                      <li
-                        key={technology}
-                        className="flex items-center gap-2 text-sm text-muted-foreground"
-                      >
-                        <CheckCircle2
-                          className="size-4 text-primary"
-                          aria-hidden="true"
-                        />{" "}
-                        {technology}
-                      </li>
+                      <li key={technology}>{technology}</li>
                     ))}
                   </ul>
                 </div>
               ) : null}
-              <div className="rounded-2xl bg-primary p-5 text-primary-foreground">
-                <h2 className="font-semibold">Have a related problem?</h2>
-                <p className="mt-2 text-sm opacity-85">
-                  Share the current workflow and desired outcome. A short brief
-                  is enough.
+              <div className="rounded-2xl border bg-card p-5">
+                <h2 className="font-semibold">Is your problem similar?</h2>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  Tell me how you handle it today. You’ll leave the call with a
+                  clear next step.
                 </p>
-                <Button asChild variant="secondary" className="mt-5 w-full">
-                  <Link href="/#start-project">Start a project</Link>
-                </Button>
+                <CtaLink
+                  href="/#start-project"
+                  location="case_study"
+                  className="mt-5 w-full"
+                >
+                  Book a call
+                </CtaLink>
               </div>
             </aside>
           </div>
@@ -356,23 +341,19 @@ export default async function CaseStudyPage({ params }: Props) {
 }
 
 function CaseSection({
-  eyebrow,
+  id,
   title,
   children,
 }: {
-  eyebrow: string;
+  id: string;
   title: string;
   children: React.ReactNode;
 }) {
   return (
-    <section
-      id={eyebrow.toLowerCase().replaceAll(" ", "-")}
-      className="scroll-mt-40"
-    >
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-        {eyebrow}
-      </p>
-      <h2 className="mt-2 text-3xl font-bold tracking-tight">{title}</h2>
+    <section id={id} className="scroll-mt-40">
+      <h2 className="font-display text-3xl font-semibold tracking-[-0.02em]">
+        {title}
+      </h2>
       <div className="mt-6">{children}</div>
     </section>
   );
