@@ -4,7 +4,13 @@
 
 **Approved by the owner:** option A, straight on `main`, in small commits that can be reverted one by one. Pricing is ours to choose. No invented client quotes.
 
-**To undo everything:** `git revert --no-edit 6f18dd4..HEAD`, then restore the CMS content with the command in "Content" below. A git revert cannot undo database content.
+**To undo everything**, in this order, because the restore command is part of the code being reverted:
+
+1. If the new content was published: `pnpm --filter web refresh:landing-content --restore <file>`, with the backup file that `--apply` printed.
+2. `git revert --no-edit 6f18dd4..HEAD`. Tested in a copy of the repo: no conflicts, and the result equals the old site.
+3. Set `NEXT_PUBLIC_THEME` back to `violet` in `.env` and on the server.
+
+To undo only the latest changes, revert newest first. The scene, page, theme and image commits have later work on top, so they conflict when reverted alone.
 
 ## Design
 
@@ -44,16 +50,16 @@ The full project list moves to `/case-studies`, and the long founder story to `/
 
 Each task ends with passing tests, a type check and one commit.
 
-- [ ] **1. Tracking.** Read the measurement ID from either variable name, send events to `gtag`, load Vercel Analytics only on Vercel. *Tests:* events reach `gtag`; nothing throws when it is absent.
-- [ ] **2. Admin lists.** Deliverables split on new lines only, because commas were cutting sentences into broken bullets. *Test:* "Sheets, a database, or an inbox" stays one item.
-- [ ] **3. Theme.** `bayesian` theme, Funnel Display, reduced-motion defaults, deploy defaults. *Test:* text and button contrast is at least 4.5:1 in both modes.
-- [ ] **4. Images.** `CmsImage` uses the optimizer for known hosts and a plain `<img>` for any other. *Test:* host matching.
-- [ ] **5. Scene logic.** Formations and timeline. *Tests:* deterministic; finite and in bounds; one cell per resting tile; the dot plot keeps its area while narrowing; blends hold at each stage and never jump.
-- [ ] **6. Scene rendering.** Engine, still image, React wrapper.
-- [ ] **7. Page.** The seven sections above.
-- [ ] **8. Other pages.** `/about`, projects on `/case-studies`, navigation, footer, sitemap.
-- [ ] **9. Content.** `scripts/refresh-landing-content.ts`: preview by default, `--apply` with a backup, `--restore <file>`.
-- [ ] **10. Verify.** Tests, types, lint, production build, and browser checks: desktop, 390px, light, dark, reduced motion, no JavaScript, keyboard.
+- [x] **1. Tracking.** Read the measurement ID from either variable name, send events to `gtag`, load Vercel Analytics only on Vercel. *Tests:* events reach `gtag`; nothing throws when it is absent.
+- [x] **2. Admin lists.** Deliverables split on new lines only, because commas were cutting sentences into broken bullets. *Test:* "Sheets, a database, or an inbox" stays one item.
+- [x] **3. Theme.** `bayesian` theme, Funnel Display, reduced-motion defaults, deploy defaults. *Test:* text and button contrast is at least 4.5:1 in both modes.
+- [x] **4. Images.** `CmsImage` uses the optimizer for known hosts and a plain `<img>` for any other. *Test:* host matching.
+- [x] **5. Scene logic.** Formations and timeline. *Tests:* deterministic; finite and in bounds; one cell per resting tile; the dot plot keeps its area while narrowing; blends hold at each stage and never jump.
+- [x] **6. Scene rendering.** Engine, still image, React wrapper.
+- [x] **7. Page.** The seven sections above.
+- [x] **8. Other pages.** `/about`, projects on `/case-studies`, navigation, footer, sitemap.
+- [x] **9. Content.** `scripts/refresh-landing-content.ts`: preview by default, `--apply` with a backup, `--restore <file>`.
+- [x] **10. Verify.** Tests, types, lint, production build, and browser checks: desktop, 390px, light, dark, reduced motion, no JavaScript, keyboard.
 
 ## Pricing
 
