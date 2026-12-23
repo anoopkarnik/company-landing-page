@@ -21,6 +21,8 @@ import {
   SaveBar,
   TitleSlugFields,
   ToggleField,
+  cleanList,
+  splitLines,
   splitList,
 } from "./conversion-editor-shared";
 
@@ -150,6 +152,7 @@ export function ServicePackagesAdmin({
           shortDescription: item.shortDescription.trim(),
           descriptionMdx: item.descriptionMdx,
           idealFor: item.idealFor.trim(),
+          deliverables: cleanList(item.deliverables),
           timeline: item.timeline.trim(),
           priceFrom: item.priceFrom.trim()
             ? Number.parseInt(item.priceFrom, 10)
@@ -340,7 +343,7 @@ export function ServicePackagesAdmin({
                       value={item.deliverables.join("\n")}
                       onChange={(event) =>
                         update(index, {
-                          deliverables: splitList(event.target.value),
+                          deliverables: splitLines(event.target.value),
                         })
                       }
                     />

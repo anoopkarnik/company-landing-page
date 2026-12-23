@@ -22,6 +22,18 @@ export function splitList(value: string) {
     .filter(Boolean);
 }
 
+/**
+ * One item per line, for text where commas belong to the sentence. Blank lines
+ * survive so Enter works while typing; run `cleanList` before saving.
+ */
+export function splitLines(value: string) {
+  return value.split("\n");
+}
+
+export function cleanList(items: string[]) {
+  return items.map((item) => item.trim()).filter(Boolean);
+}
+
 export function formatDateTimeInput(value?: string | Date | null) {
   if (!value) return "";
   const date = new Date(value);
