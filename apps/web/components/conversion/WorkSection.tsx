@@ -7,7 +7,7 @@ import { CmsImage } from "@/components/CmsImage";
 import type { FormationId } from "@/components/scene/formations";
 import { SceneStage } from "@/components/scene/Scene";
 import { trackConversionEvent } from "@/lib/analytics/conversion-events";
-import { OTHER_WORK_ORDER, WORK_STORIES } from "@/lib/constants/landing-story";
+import { OTHER_WORK, WORK_STORIES } from "@/lib/constants/landing-story";
 import type { PublicCaseStudy } from "@/lib/ts-types/conversion";
 
 import {
@@ -53,19 +53,27 @@ export function chooseStories(caseStudies: PublicCaseStudy[]): Story[] {
   }));
 }
 
+type Listing = { study: PublicCaseStudy; title: string; summary?: string };
+
+/** What is left, in the written order and words where there are any. */
 export function chooseOtherWork(
   caseStudies: PublicCaseStudy[],
   stories: Story[],
-) {
+): Listing[] {
   const told = new Set(stories.map((story) => story.study.slug));
-  const rank = (slug: string) => {
-    const index = OTHER_WORK_ORDER.indexOf(slug);
-    return index < 0 ? OTHER_WORK_ORDER.length : index;
-  };
-  return caseStudies
-    .filter((study) => !told.has(study.slug))
-    .sort((a, b) => rank(a.slug) - rank(b.slug))
-    .slice(0, 4);
+  const left = caseStudies.filter((study) => !told.has(study.slug));
+  const written = OTHER_WORK.flatMap(({ slug, ...words }) => {
+    const study = left.find((item) => item.slug === slug);
+    return study ? [{ study, ...words }] : [];
+  });
+  const rest = left
+    .filter((study) => written.every((item) => item.study !== study))
+    .map((study) => ({
+      study,
+      title: shortTitle(study.title),
+      summary: study.summary ?? undefined,
+    }));
+  return [...written, ...rest].slice(0, 4);
 }
 
 export function WorkSection({
@@ -101,7 +109,7 @@ export function WorkSection({
           <StoryRow key={story.study.slug} story={story} />
         ))}
       </section>
-      {others.length > 0 ? <OtherWork studies={others} /> : null}
+      {others.length > 0 ? <AlsoBuilt listings={others} /> : null}
     </>
   );
 }
@@ -174,7 +182,7 @@ function StoryRow({ story }: { story: Story }) {
   );
 }
 
-function OtherWork({ studies }: { studies: PublicCaseStudy[] }) {
+function AlsoBuilt({ listings }: { listings: Listing[] }) {
   return (
     <section
       id="selected-work"
@@ -198,7 +206,7 @@ function OtherWork({ studies }: { studies: PublicCaseStudy[] }) {
           </Link>
         </div>
         <ul className="mt-10 divide-y border-y">
-          {studies.map((study) => (
+          {listings.map(({ study, title, summary }) => (
             <li
               key={study.slug}
               className="group relative grid gap-5 py-7 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center lg:grid-cols-[13rem_minmax(0,1fr)_auto] lg:gap-10"
@@ -227,16 +235,16 @@ function OtherWork({ studies }: { studies: PublicCaseStudy[] }) {
                       })
                     }
                   >
-                    {shortTitle(study.title)}
+                    {title}
                   </Link>
                 </h3>
-                {study.summary ? (
-                  <p className="mt-2 line-clamp-2 max-w-2xl leading-7 text-muted-foreground">
-                    {study.summary}
+                {summary ? (
+                  <p className="mt-2 line-clamp-3 max-w-2xl text-pretty leading-7 text-muted-foreground">
+                    {summary}
                   </p>
                 ) : null}
               </div>
-              {study.clientName ? (
+              {study.clientName && study.clientName !== title ? (
                 <p className="text-sm text-muted-foreground sm:col-start-2 lg:col-start-3 lg:text-right">
                   {study.clientName}
                 </p>

@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import { random } from "@/components/scene/math";
 
 /** "Messy work in. Working software out." becomes two sentences. */
@@ -22,29 +24,32 @@ export function Headline({ text }: { text: string }) {
       <span className="sr-only">{text}</span>
       <span aria-hidden="true" className="block">
         {parts.first.split(" ").map((word, wordIndex) => (
-          <span key={wordIndex} className="inline-block whitespace-nowrap">
-            {[...word].map((character) => {
-              const index = letter++;
-              const angle = (random(index, 21) - 0.5) * 17;
-              const lift = (random(index, 22) - 0.5) * 0.13;
-              return (
-                <span
-                  key={index}
-                  className="headline-letter"
-                  style={
-                    {
-                      "--angle": `${angle.toFixed(1)}deg`,
-                      "--lift": `${lift.toFixed(3)}em`,
-                      "--delay": `${index * 22}ms`,
-                    } as React.CSSProperties
-                  }
-                >
-                  {character}
-                </span>
-              );
-            })}
-            {" "}
-          </span>
+          <Fragment key={wordIndex}>
+            {/* Outside the word: a space at the end of one has no width. */}
+            {wordIndex > 0 ? " " : null}
+            <span className="inline-block whitespace-nowrap">
+              {[...word].map((character) => {
+                const index = letter++;
+                const angle = (random(index, 21) - 0.5) * 17;
+                const lift = (random(index, 22) - 0.5) * 0.13;
+                return (
+                  <span
+                    key={index}
+                    className="headline-letter"
+                    style={
+                      {
+                        "--angle": `${angle.toFixed(1)}deg`,
+                        "--lift": `${lift.toFixed(3)}em`,
+                        "--delay": `${index * 22}ms`,
+                      } as React.CSSProperties
+                    }
+                  >
+                    {character}
+                  </span>
+                );
+              })}
+            </span>
+          </Fragment>
         ))}
       </span>
       <span aria-hidden="true" className="block text-balance">

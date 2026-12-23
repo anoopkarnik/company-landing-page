@@ -30,7 +30,7 @@ export const WORK_STORIES: WorkStory[] = [
     title: "Reading financial screenshots",
     before: "Six kinds of dense terminal screenshots, typed out by hand.",
     after: "Rows in a Google Sheet, ready to review.",
-    fact: "The six sample screens hold about 750 values between them.",
+    fact: "An off-the-shelf reader managed four of the six layouts. The other two needed custom tuning.",
   },
   {
     slug: "automated-ga4-search-reporting",
@@ -80,19 +80,41 @@ export const HERO_PROJECTS: HeroProject[] = [
   },
 ];
 
+export type OtherWork = { slug: string; title: string; summary: string };
+
 /** The rest of the work, listed below the stories. Others follow after these. */
-export const OTHER_WORK_ORDER = [
-  "hrs-hikers-website",
-  "fhir-data-validation-service",
-  "life-os",
-  "saas-forge",
+export const OTHER_WORK: OtherWork[] = [
+  {
+    slug: "hrs-hikers-website",
+    title: "HRS Hikers",
+    summary:
+      "A website for a hiking and camping company, with separate paths for individuals, parents and schools.",
+  },
+  {
+    slug: "fhir-data-validation-service",
+    title: "Health record validation",
+    summary:
+      "Checks almost fifty types of health records as they arrive, so bad data is caught at the source.",
+  },
+  {
+    slug: "life-os",
+    title: "Life OS",
+    summary:
+      "My own product: a self-hosted app that keeps commitments, learning, money and relationships in one place.",
+  },
+  {
+    slug: "saas-forge",
+    title: "SaaS Forge",
+    summary:
+      "My open-source starter for web, desktop and mobile products. Choose the modules you need and keep the code.",
+  },
 ];
 
 /** The result a buyer wants, for each service heading used in the CMS. */
 export const SERVICE_OUTCOMES: Record<string, string> = {
   Automation: "Take repetitive work off your team",
   "Data & AI": "Make your data dependable",
-  "Product Development": "Launch your first product",
+  "Product Development": "Launch or grow your product",
   "Web Presence": "Put a credible site online",
 };
 
@@ -107,9 +129,9 @@ export type Question = { question: string; answer: string };
 
 export const QUESTIONS: Question[] = [
   {
-    question: "Who does the work?",
+    question: "Do we have to change the tools we use?",
     answer:
-      "I do. The person on your first call also designs the system, builds it and hands it over. There is no account manager in between.",
+      "Usually not. I connect what you already have, such as email, spreadsheets, your CRM or a database.",
   },
   {
     question: "What if I don’t have a specification?",

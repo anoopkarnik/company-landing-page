@@ -2,7 +2,7 @@ import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { WORK_STORIES } from "@/lib/constants/landing-story";
+import { OTHER_WORK, WORK_STORIES } from "@/lib/constants/landing-story";
 import type {
   PublicCaseStudy,
   PublicTestimonial,
@@ -83,12 +83,23 @@ describe("work", () => {
     expect(chooseStories([])).toEqual([]);
   });
 
-  it("never lists a project twice", () => {
-    const all = [...written, study("unknown"), study("life-os")];
-    const stories = chooseStories(all);
-    expect(
-      chooseOtherWork(all, stories).map((item) => item.slug),
-    ).toEqual(["life-os", "unknown"]);
+  it("never lists a project twice, and prefers the written words", () => {
+    const all = [
+      ...written,
+      study("unknown", { summary: "From the CMS" }),
+      study("life-os", { summary: "From the CMS" }),
+    ];
+    const listed = chooseOtherWork(all, chooseStories(all));
+    expect(listed.map((item) => item.study.slug)).toEqual([
+      "life-os",
+      "unknown",
+    ]);
+    const words = OTHER_WORK.find((item) => item.slug === "life-os");
+    expect(listed[0].summary).toBe(words.summary);
+    expect(listed[1]).toMatchObject({
+      title: "unknown",
+      summary: "From the CMS",
+    });
   });
 });
 
@@ -125,6 +136,17 @@ describe("headline", () => {
     expect(render(Headline, { text })).toContain(
       `<span class="sr-only">${text}</span>`,
     );
+  });
+
+  it("keeps the spaces between the jumbled words", () => {
+    const markup = render(Headline, {
+      text: "Messy work in. Working software out.",
+    });
+    // The part people see, not the plain copy for screen readers.
+    const seen = markup.split('aria-hidden="true"')[1];
+    expect(seen.replace(/<[^>]+>/g, "")).toContain("Messy work in.");
+    // A space at the end of an inline-block has no width.
+    expect(seen).not.toMatch(/\s<\/span>/);
   });
 
   it("leaves a single sentence alone", () => {
