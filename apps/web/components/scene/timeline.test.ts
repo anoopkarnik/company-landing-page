@@ -55,6 +55,14 @@ describe("blendAt", () => {
     expect(largestStep(close, 1200)).toBeLessThan(0.1);
   });
 
+  it("keeps a tall section's shape until the section is nearly over", () => {
+    const tall = [stopFor(0, 1400, VIEWPORT), stopFor(1400, 1400, VIEWPORT)];
+    const at = (scroll: number) => blendAt(scroll, tall, VIEWPORT);
+    expect(at(tall[0].end)).toEqual({ from: 0, to: 0, mix: 0 });
+    expect(at(1400)?.mix).toBeCloseTo(0.5);
+    expect(at(tall[1].start)).toEqual({ from: 1, to: 1, mix: 0 });
+  });
+
   it("keeps its shape while other sections cover it, and is ready for the next", () => {
     const far = [stopFor(0, 800, VIEWPORT), stopFor(5000, 800, VIEWPORT)];
     const at = (scroll: number) => blendAt(scroll, far, VIEWPORT);

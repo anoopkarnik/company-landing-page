@@ -29,11 +29,15 @@ export function blendAt(
   while (index < stops.length - 1) {
     const from = stops[index];
     const to = stops[index + 1];
-    // Always leave three tenths of the distance on each side of the midpoint,
-    // so sections that sit close together do not snap from one to the other.
+    // Leave three tenths of the distance on each side of the midpoint, so
+    // sections that sit close together do not snap from one to the other. Tall
+    // ones have room between them already, and would lose their shape too soon.
     const distance = (to.start + to.end - from.start - from.end) / 2;
     const middle = (from.end + to.start) / 2;
-    const travel = Math.max((to.start - from.end) / 2, distance * 0.3);
+    const travel = Math.max(
+      (to.start - from.end) / 2,
+      Math.min(distance * 0.3, longest / 4),
+    );
     const arrives = middle + travel;
     // Other sections fill a long gap. Hold the shape until they cover it.
     const leaves = Math.max(middle - travel, arrives - longest);
