@@ -24,11 +24,6 @@ const Newsletter = ({ setActivePanel }: { setActivePanel: any }) => {
             toast.error("Please enter a valid email address.");
             return;
         }
-        try {
-            subscribeNewsletter.mutate({ email: newsletterEmail });
-        } catch {
-            toast.error("Failed to subscribe to newsletter. Please try again later.");
-        }
         subscribeNewsletter.mutate({ email: newsletterEmail });
     };
     return (
