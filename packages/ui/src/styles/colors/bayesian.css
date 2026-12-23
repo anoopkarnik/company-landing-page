@@ -1,0 +1,94 @@
+/*
+ * Bayesian Labs. Built from the two ends of the logo gradient: cyan marks
+ * finished work and actions, magenta marks work that is still unsorted. The
+ * dark ground is the indigo where the two overlap.
+ *
+ * Values are plain hex so the 3D scene can read them and the contrast test can
+ * check them.
+ */
+.theme-bayesian {
+  --radius: 0.75rem;
+  --background: #eef0fb;
+  --foreground: #16123a;
+  --card: #ffffff;
+  --card-foreground: #16123a;
+  --popover: #ffffff;
+  --popover-foreground: #16123a;
+  --primary: #0a5fa6;
+  --primary-foreground: #ffffff;
+  --secondary: #e2e5f6;
+  --secondary-foreground: #16123a;
+  --muted: #e2e5f6;
+  --muted-foreground: #544f7c;
+  --accent: #dfe3f8;
+  --accent-foreground: #16123a;
+  --destructive: #b3202f;
+  --destructive-foreground: #ffffff;
+  --border: #cfd2ea;
+  --input: #b9bddd;
+  --ring: #0a5fa6;
+  --chart-1: #0a5fa6;
+  --chart-2: #b5129f;
+  --chart-3: #5b4fd0;
+  --chart-4: #1c8fcb;
+  --chart-5: #7d2fb8;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #16123a;
+  --sidebar-primary: #0a5fa6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e2e5f6;
+  --sidebar-accent-foreground: #16123a;
+  --sidebar-border: #cfd2ea;
+  --sidebar-ring: #0a5fa6;
+
+  --unsorted: #b5129f;
+  --scene-raw: #e02fd8;
+  --scene-raw-alt: #8b5cf0;
+  --scene-done: #18a6e6;
+  --scene-ink: #1b1552;
+  --scene-paper: #ffffff;
+  --scene-glass: #5b63d8;
+}
+
+.theme-bayesian.dark {
+  --background: #110e2b;
+  --foreground: #f5f4ff;
+  --card: #1a1640;
+  --card-foreground: #f5f4ff;
+  --popover: #1f1a4b;
+  --popover-foreground: #f5f4ff;
+  --primary: #22bef8;
+  --primary-foreground: #0b0920;
+  --secondary: #2a2560;
+  --secondary-foreground: #f5f4ff;
+  --muted: #241f55;
+  --muted-foreground: #b7b3db;
+  --accent: #2a2560;
+  --accent-foreground: #f5f4ff;
+  --destructive: #ff8b95;
+  --destructive-foreground: #2b0a10;
+  --border: #35306b;
+  --input: #453f80;
+  --ring: #22bef8;
+  --chart-1: #22bef8;
+  --chart-2: #f04fef;
+  --chart-3: #8b7bff;
+  --chart-4: #7fdcff;
+  --chart-5: #b98cff;
+  --sidebar: #1a1640;
+  --sidebar-foreground: #f5f4ff;
+  --sidebar-primary: #22bef8;
+  --sidebar-primary-foreground: #0b0920;
+  --sidebar-accent: #2a2560;
+  --sidebar-accent-foreground: #f5f4ff;
+  --sidebar-border: #35306b;
+  --sidebar-ring: #22bef8;
+
+  --unsorted: #f04fef;
+  --scene-raw: #ea22e9;
+  --scene-raw-alt: #7b4dff;
+  --scene-done: #22bef8;
+  --scene-ink: #0f0b30;
+  --scene-paper: #f3f1ff;
+  --scene-glass: #8f9bff;
+}

@@ -17,6 +17,7 @@
 @import "./shadcn-green.css";
 @import "./shadcn-orange.css";
 @import "./shadcn-rose.css";
+@import "./bayesian.css";
 
 @theme inline {
   --color-background: var(--background);
@@ -59,6 +60,7 @@
   --font-geistSans: var(--font-geist-sans);
   --font-geistMono: var(--font-geist-mono);
   --font-cyberdyne: var(--font-cyberdyne);
+  --font-display: var(--font-funnel-display), var(--font-geist-sans), sans-serif;
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
@@ -66,8 +68,13 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     color-scheme: light;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   html.dark {

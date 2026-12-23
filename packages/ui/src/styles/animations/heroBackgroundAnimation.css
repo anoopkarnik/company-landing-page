@@ -1,7 +1,3 @@
-html {
-    scroll-behavior: smooth;
-  }
-
   /* ── Hero 3D Orbital Scene ── */
   .hero-3d-scene {
     --sphere-tx: 0px;

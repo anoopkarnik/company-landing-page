@@ -10,6 +10,7 @@ import {
   geistSans,
   geistMono,
   cyberdyne,
+  funnelDisplay,
 } from "@workspace/ui/typography/font";
 import { companyName } from "../lib/constants/appDetails";
 import { Analytics } from "@vercel/analytics/react";
@@ -68,12 +69,17 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const themeColor = process.env.NEXT_PUBLIC_THEME || "green";
+  const themeColor = process.env.NEXT_PUBLIC_THEME || "bayesian";
 
   return (
-    <html lang="en" suppressHydrationWarning className={`theme-${themeColor}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+      className={`theme-${themeColor}`}
+    >
       <body
-        className={`${geistSans.className} ${geistMono.variable} ${cyberdyne.variable} antialiased`}
+        className={`${geistSans.className} ${geistMono.variable} ${cyberdyne.variable} ${funnelDisplay.variable} antialiased`}
       >
         <TRPCReactProvider>
           <ThemeProvider>

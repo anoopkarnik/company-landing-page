@@ -16,7 +16,7 @@ RUN pnpm install --offline --frozen-lockfile
 
 ARG NEXT_PUBLIC_URL=https://bayesian-labs.com
 ARG NEXT_PUBLIC_SAAS_NAME="Bayesian Labs"
-ARG NEXT_PUBLIC_THEME=violet
+ARG NEXT_PUBLIC_THEME=bayesian
 ARG NEXT_PUBLIC_THEME_TYPE=dark
 ARG NEXT_PUBLIC_IMAGE_STORAGE=cloudflare_r2
 ARG NEXT_PUBLIC_R2_PUBLIC_URL=""
