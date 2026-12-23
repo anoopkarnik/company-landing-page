@@ -1,10 +1,11 @@
 import { fileURLToPath } from 'node:url';
 import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
+import { IMAGE_HOSTS } from './lib/image-hosts.js';
 
 /** @type {import('next').NextConfig} */
 const baseConfig = {
   transpilePackages: ['next-mdx-remote'],
-  reactStrictMode: false,
+  reactStrictMode: false, // Disable Strict Mode
   experimental: {
     optimizePackageImports: [
       'lucide-react',
@@ -18,12 +19,13 @@ const baseConfig = {
   },
   images: {
     remotePatterns: [
-      { hostname: '0mckiahhlguhefmi.public.blob.vercel-storage.com', protocol: 'https' },
+      ...IMAGE_HOSTS,
       { hostname: 'strapi.bayesian-labs.com', protocol: 'https' },
       { hostname: 'localhost', protocol: 'http' },
-      { hostname: 'prod-files-secure.s3.us-west-2.amazonaws.com', protocol: 'https' },
-    ]
-  } // Disable Strict Mode
+    ],
+    // Uploads get a new address each time, so a resized copy never goes stale.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+  },
 };
 
 /** @type {import('next').NextConfig} */

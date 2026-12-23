@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 
+import { CmsImage } from "@/components/CmsImage";
 import type { PublicCaseStudy } from "@/lib/ts-types/conversion";
 import { Badge } from "@workspace/ui/components/shadcn/badge";
 import { Button } from "@workspace/ui/components/shadcn/button";
@@ -63,13 +64,14 @@ export function CaseStudyCard({
     >
       {study.coverImageUrl ? (
         <div className="relative aspect-[16/9] overflow-hidden bg-muted">
-          {/* CMS media can be hosted on user-managed domains. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <CmsImage
             src={study.coverImageUrl}
             alt={`${study.title} case study`}
+            width={800}
+            height={450}
+            sizes="(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw"
+            priority={priority}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-            loading={priority ? "eager" : "lazy"}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
         </div>

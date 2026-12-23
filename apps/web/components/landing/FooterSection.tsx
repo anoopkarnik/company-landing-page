@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useTheme } from "next-themes";
+import { CmsImage } from "@/components/CmsImage";
 import { FooterSectionProps } from "@/lib/ts-types/landing";
 import { AnimatedSection } from "@workspace/ui/components/custom/AnimatedSection";
 import { useTRPC } from '@/trpc/client'
@@ -37,12 +37,11 @@ const FooterSection = () => {
                             href="/"
                             className="ml-2 flex items-center gap-2"
                         >
-                            <Image
+                            <CmsImage
                                 src={mounted && theme === "dark" ? footerSection.darkLogo : footerSection.logo}
                                 alt={footerSection.title}
                                 width={40}
                                 height={40}
-                                unoptimized
                             />
                             <div className="hidden lg:flex flex-col items-start text-md leading-none bg-gradient-to-r from-[#03a3d7] to-[#D247BF] bg-clip-text text-transparent ">
                                 <div>{footerSection.title?.split(' ')[0]}</div>

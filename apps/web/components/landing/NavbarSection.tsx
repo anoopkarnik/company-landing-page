@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { GitHubLogoIcon } from "@radix-ui/react-icons";
 import { ArrowRight, MenuIcon } from "lucide-react";
 import { useTheme } from "next-themes";
-import Image from "next/image";
 import Link from "next/link";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
+import { CmsImage } from "@/components/CmsImage";
 import { useTRPC } from "@/trpc/client";
 import { Button } from "@workspace/ui/components/shadcn/button";
 import {
@@ -58,13 +58,12 @@ const NavbarSection = ({
       <nav className="container flex h-16 items-center justify-between gap-4" aria-label="Primary navigation">
         <Link href="/" className="flex min-w-0 items-center gap-2.5" data-track="navbar-logo">
           {logo ? (
-            <Image
+            <CmsImage
               src={logo}
               alt=""
               width={36}
               height={36}
               className="size-9 object-contain"
-              unoptimized
               priority
             />
           ) : (

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { CmsImage } from "@/components/CmsImage";
 import FooterSection from "@/components/landing/FooterSection";
 import NavbarSection from "@/components/landing/NavbarSection";
 import { MdxContent } from "@/components/mdx/MdxContent";
@@ -182,11 +183,13 @@ export default async function CaseStudyPage({ params }: Props) {
                 </div>
                 {study.coverImageUrl ? (
                   <div className="overflow-hidden rounded-3xl border bg-muted shadow-2xl">
-                    {/* CMS media can be hosted on user-managed domains. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <CmsImage
                       src={study.coverImageUrl}
                       alt={`${study.title} preview`}
+                      width={1200}
+                      height={750}
+                      sizes="(min-width: 1024px) 600px, 100vw"
+                      priority
                       className="aspect-[16/10] h-full w-full object-cover"
                     />
                   </div>
@@ -267,12 +270,13 @@ export default async function CaseStudyPage({ params }: Props) {
                         key={`${media.url}-${index}`}
                         className="overflow-hidden rounded-2xl border bg-card"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        <CmsImage
                           src={media.url}
                           alt={media.alt || `${study.title} view ${index + 1}`}
+                          width={1200}
+                          height={750}
+                          sizes="(min-width: 640px) 50vw, 100vw"
                           className="aspect-[16/10] w-full object-cover"
-                          loading="lazy"
                         />
                         {media.caption ? (
                           <figcaption className="p-3 text-sm text-muted-foreground">
