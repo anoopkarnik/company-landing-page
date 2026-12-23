@@ -5,6 +5,7 @@
  */
 import { isDeepStrictEqual } from "node:util";
 
+import { NEW_WORK } from "../constants/new-work";
 import {
   FOOTER_LABELS,
   LANDING_COPY,
@@ -150,6 +151,13 @@ const updated = <T extends object>(table: ContentTable, row: T): T => ({
 const byOrder = (a: { order?: number }, b: { order?: number }) =>
   (a.order ?? 0) - (b.order ?? 0);
 
+type Ranked = { isFeatured?: boolean; order?: number };
+
+export const missingWork = (caseStudies: Array<{ slug: string }>) =>
+  NEW_WORK.filter(({ caseStudy }) =>
+    caseStudies.every(({ slug }) => slug !== caseStudy.slug),
+  );
+
 /**
  * With `LANDING_CONTENT_PREVIEW=true`, public pages show this copy before it is
  * published. Use it only on data the admin panel does not read: a form that
@@ -165,6 +173,19 @@ export const preview = {
       : rows,
   projects: <T extends object>(rows: T[]): T[] =>
     previewing() ? rows.map((row) => updated("project", row)) : rows,
+  /** Also shows case studies that are written, but not in the CMS yet. */
+  caseStudies: <T extends { slug: string }>(rows: T[]): T[] => {
+    if (!previewing()) return rows;
+    const added = missingWork(rows).map(
+      ({ caseStudy }) =>
+        ({ ...caseStudy, id: caseStudy.slug, updatedAt: new Date() }) as object,
+    );
+    return ([...added, ...rows] as Array<T & Ranked>).sort(
+      (a, b) =>
+        Number(b.isFeatured ?? false) - Number(a.isFeatured ?? false) ||
+        byOrder(a, b),
+    );
+  },
   proof: <T extends object>(rows: T[]): T[] =>
     previewing()
       ? PROOF_METRICS.map(

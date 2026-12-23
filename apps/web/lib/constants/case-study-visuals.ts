@@ -21,7 +21,37 @@ const diagram = (
   kind: "diagram",
 });
 
+const EXAMPLE = "Public example with made-up data.";
+
 const visuals: Record<string, CaseStudyVisualSpec> = {
+  "ekarvo-pulse": {
+    src: "/case-studies/ekarvo/pulse-forecast.jpg",
+    kind: "screenshot",
+    title: "Next week in Pulse",
+    alt: "The Pulse page with a forecast of 1,200 requests, 200 above what the team can handle, and a chart that rises past the capacity line.",
+    caption: EXAMPLE,
+  },
+  "ekarvo-decision": {
+    src: "/case-studies/ekarvo/decision-lab.jpg",
+    kind: "screenshot",
+    title: "Three ways to take on 200 more items",
+    alt: "A choice of three plans. The selected plan combines people and rules, covers all 1,200 items and shows its added cost.",
+    caption: EXAMPLE,
+  },
+  "ekarvo-drive": {
+    src: "/case-studies/ekarvo/drive-approval.jpg",
+    kind: "screenshot",
+    title: "Approved, but not done yet",
+    alt: "A schedule change in Drive. The requested hours and the owner's approval are checked off, and the published hours are still pending.",
+    caption: EXAMPLE,
+  },
+  "ekarvo-trust": {
+    src: "/case-studies/ekarvo/trust-limits.jpg",
+    kind: "screenshot",
+    title: "How far the software may go",
+    alt: "Five control modes from Understand to Optimize, above three gates for authority, submission and evidence.",
+    caption: EXAMPLE,
+  },
   "life-product": {
     src: "/case-studies/life-os/dashboard.png",
     kind: "screenshot",

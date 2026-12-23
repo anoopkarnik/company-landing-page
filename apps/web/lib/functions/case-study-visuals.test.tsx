@@ -1,8 +1,12 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MDXRemote } from "next-mdx-remote";
 import { describe, expect, it } from "vitest";
 import { lifeOsCaseStudy } from "../constants/case-studies/life-os";
+import { ekarvoCaseStudy } from "../constants/case-studies/ekarvo";
 import { saasForgeCaseStudy } from "../constants/case-studies/saas-forge";
 import { renderCaseStudyVisuals } from "./case-study-visuals";
 import { serializeMdx } from "./serialize-mdx";
@@ -39,6 +43,16 @@ describe("portable visual case studies", () => {
       expect(html).not.toContain('alt=""');
     },
   );
+
+  it("shows Ekarvo with pictures that exist", async () => {
+    const html = renderToStaticMarkup(
+      createElement(MDXRemote, await serializeMdx(ekarvoCaseStudy.solutionMdx)),
+    );
+    const pictures = [...html.matchAll(/<img src="([^"]+)"/g)].map(([, src]) => src);
+    expect(pictures).toHaveLength(4);
+    for (const src of pictures)
+      expect(existsSync(path.join(process.cwd(), "public", src))).toBe(true);
+  });
 
   it("rejects an unknown visual before an article can be published", () => {
     expect(() =>

@@ -85,6 +85,12 @@ export type OtherWork = { slug: string; title: string; summary: string };
 /** The rest of the work, listed below the stories. Others follow after these. */
 export const OTHER_WORK: OtherWork[] = [
   {
+    slug: "ekarvo",
+    title: "Ekarvo",
+    summary:
+      "An enterprise product I built with one other developer. It helps teams plan work before they promise a date, and check that it was really done.",
+  },
+  {
     slug: "hrs-hikers-website",
     title: "HRS Hikers",
     summary:

@@ -192,7 +192,10 @@ async function findPublicCaseStudies(landingPageId: number) {
     omit: articleText,
     orderBy: [{ isFeatured: "desc" }, { order: "asc" }, { updatedAt: "desc" }],
   });
-  return studies.filter(caseStudyIsPublic).map(toCaseStudyPreview);
+  return preview
+    .caseStudies(studies)
+    .filter(caseStudyIsPublic)
+    .map(toCaseStudyPreview);
 }
 
 export async function getPublicCaseStudies() {
@@ -202,13 +205,16 @@ export async function getPublicCaseStudies() {
 
 export async function getPublicCaseStudyBySlug(slug: string) {
   const landingPage = await getLandingPage();
-  const study = await db.caseStudy.findFirst({
+  const saved = await db.caseStudy.findFirst({
     where: {
       landingPageId: landingPage.id,
       slug,
       ...publicCaseStudyWhere,
     },
   });
+  const study = preview
+    .caseStudies(saved ? [saved] : [])
+    .find((item) => item.slug === slug);
   return study && caseStudyIsPublic(study) ? toPublicCaseStudy(study) : null;
 }
 

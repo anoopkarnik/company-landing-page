@@ -45,7 +45,9 @@ for (const [id, visual] of Object.entries(caseStudyVisuals)) {
           Bucket: process.env.R2_BUCKET_NAME,
           Key: key,
           Body: bytes,
-          ContentType: ext === ".svg" ? "image/svg+xml" : "image/png",
+          ContentType:
+            { ".svg": "image/svg+xml", ".jpg": "image/jpeg" }[ext] ??
+            "image/png",
           CacheControl: "public, max-age=31536000, immutable",
           Metadata: { purpose: "case-study-editorial-visual" },
         }),

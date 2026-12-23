@@ -1,5 +1,6 @@
 /**
- * Better pictures for projects whose picture in the CMS is outdated. They are
+ * Pictures that come with the code, for projects whose picture in the CMS is
+ * outdated or is stored as the full address of one of these files. They are
  * matched by the old address, so a picture uploaded in the admin later has a
  * new address and is shown instead of the one here.
  */
@@ -41,6 +42,11 @@ const NEW_PICTURES: Record<string, ProjectPicture> = {
       alt: "Health records pass through a scanner: a robot arm takes out a broken one, and the good ones move on to the shelves",
       illustration: true,
     },
+  "https://bayesian-labs.com/case-studies/covers/ekarvo.jpg": {
+    src: "/case-studies/covers/ekarvo.jpg",
+    alt: "The Ekarvo website on a computer and a phone: a green wave of light turns into an orange one, and Pulse shows next week's requests",
+    illustration: false,
+  },
   // Uploaded twice: for the case study and for the project.
   [`${UPLOADS}/1788348523913-jlp9nqf-hrshikers.png`]: hrsHikers,
   [`${UPLOADS}/1788348557972-celxv4m-hrshikers.png`]: hrsHikers,

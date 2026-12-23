@@ -106,6 +106,21 @@ describe("a case study that still has an outdated picture", () => {
   });
 });
 
+describe("a case study that is only in the preview", () => {
+  it("opens on its own page, but only in the preview", async () => {
+    expect(await getPublicCaseStudyBySlug("ekarvo")).toBeNull();
+    vi.stubEnv("LANDING_CONTENT_PREVIEW", "true");
+    const study = await getPublicCaseStudyBySlug("ekarvo");
+    const other = await getPublicCaseStudyBySlug("no-such-project");
+    vi.unstubAllEnvs();
+    expect(study).toMatchObject({
+      coverImageUrl: "/case-studies/covers/ekarvo.jpg",
+      projectUrl: "https://ekarvo.bayesian-labs.com/",
+    });
+    expect(other).toBeNull();
+  });
+});
+
 describe("the copy of the landing page that visitors share", () => {
   it.each(Object.entries(saves))("is cleared after saving %s", async (_, save) => {
     await save();

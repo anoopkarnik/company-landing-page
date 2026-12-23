@@ -74,7 +74,7 @@ export function chooseOtherWork(
       title: shortTitle(study.title),
       summary: study.summary ?? undefined,
     }));
-  return [...written, ...rest].slice(0, 4);
+  return [...written, ...rest].slice(0, OTHER_WORK.length);
 }
 
 export function WorkSection({

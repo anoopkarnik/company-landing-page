@@ -117,6 +117,17 @@ describe("work", () => {
   });
 });
 
+describe("the list of other work", () => {
+  it("has room for every project written up for it", () => {
+    const all = [...WORK_STORIES, ...OTHER_WORK].map(({ slug }) => study(slug));
+    const listed = chooseOtherWork(all, chooseStories(all));
+    expect(listed.map((item) => item.study.slug)).toEqual(
+      OTHER_WORK.map(({ slug }) => slug),
+    );
+    expect(listed[0].title).toBe("Ekarvo");
+  });
+});
+
 describe("story pictures", () => {
   const slug = WORK_STORIES[0].slug;
   const show = (coverImageUrl?: string) =>

@@ -69,6 +69,31 @@ const before = (): ContentRows => ({
   ],
 });
 
+describe("a case study that is not published yet", () => {
+  const slugs = (rows: Array<{ slug: string }>) => rows.map((row) => row.slug);
+  const saved = [
+    { slug: "life-os", isFeatured: true, order: 0 },
+    { slug: "hrs-hikers-website", isFeatured: false, order: 6 },
+  ];
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("shows in a preview, in its place, and never on the live site", () => {
+    expect(slugs(preview.caseStudies(saved))).not.toContain("ekarvo");
+    vi.stubEnv("LANDING_CONTENT_PREVIEW", "true");
+    expect(slugs(preview.caseStudies(saved))).toEqual([
+      "life-os",
+      "ekarvo",
+      "hrs-hikers-website",
+    ]);
+  });
+
+  it("gives way to the published one", () => {
+    vi.stubEnv("LANDING_CONTENT_PREVIEW", "true");
+    const published = { slug: "ekarvo", isFeatured: true, order: 2 };
+    expect(preview.caseStudies([published])).toEqual([published]);
+  });
+});
+
 /** What the database holds once a plan has been written. */
 function write(rows: ContentRows, plan: ReturnType<typeof planLandingContent>) {
   const next = clone(rows);
