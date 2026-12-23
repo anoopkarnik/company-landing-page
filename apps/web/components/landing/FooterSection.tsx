@@ -3,87 +3,119 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
+import { useSuspenseQuery } from "@tanstack/react-query";
+
 import { CmsImage } from "@/components/CmsImage";
-import { FooterSectionProps } from "@/lib/ts-types/landing";
-import { AnimatedSection } from "@workspace/ui/components/custom/AnimatedSection";
-import { useTRPC } from '@/trpc/client'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import type { FooterProps, FooterSectionProps } from "@/lib/ts-types/landing";
+import { useTRPC } from "@/trpc/client";
+
+const siteLinks: FooterProps[] = [
+  { label: "Work", href: "/case-studies", type: "Site" },
+  { label: "Services", href: "/#services", type: "Site" },
+  { label: "About", href: "/about", type: "Site" },
+  { label: "Blog", href: "/blog", type: "Site" },
+  { label: "Documentation", href: "/doc", type: "Site" },
+];
 
 const FooterSection = () => {
-    const trpc = useTRPC();
-    const { data } = useSuspenseQuery(trpc.landing.getLandingInfo.queryOptions());
-    const footerSection = data.footerSection as FooterSectionProps;
-    const { theme } = useTheme();
-    const [mounted, setMounted] = useState(false);
+  const trpc = useTRPC();
+  const { data } = useSuspenseQuery(trpc.landing.getLandingInfo.queryOptions());
+  const footer = data.footerSection as FooterSectionProps;
+  const email = data.contactUs?.supportEmailAddress?.trim();
+  const title = footer.title?.trim();
+  const creator = footer.creator?.trim();
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
-    useEffect(() => {
-        setMounted(true);
-    }, []);
+  useEffect(() => setMounted(true), []);
 
-    const footerTypes = [...new Set(footerSection.footerList?.map(footer => footer.type) || [])];
+  const logo =
+    mounted && resolvedTheme === "dark" ? footer.darkLogo : footer.logo;
+  const links = [...siteLinks, ...(footer.footerList ?? [])];
+  const groups = [...new Set(links.map((link) => link.type))];
 
-
-    return (
-        <div id="footer" className="w-full container">
-            {/* Gradient top border */}
-            <div className="w-full h-px bg-gradient-to-r from-transparent via-[#61DAFB]/40 to-transparent mb-1" />
-            <div className="w-full h-px bg-gradient-to-r from-transparent via-[#D247BF]/30 to-transparent" />
-
-            <AnimatedSection>
-                <div className="w-full grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 my-10">
-                    <section className="hidden lg:flex col-span-1 font-cyberdyne">
-                        <Link
-                            rel="noreferrer noopener"
-                            href="/"
-                            className="ml-2 flex items-center gap-2"
-                        >
-                            <CmsImage
-                                src={mounted && theme === "dark" ? footerSection.darkLogo : footerSection.logo}
-                                alt={footerSection.title}
-                                width={40}
-                                height={40}
-                            />
-                            <div className="hidden lg:flex flex-col items-start text-md leading-none bg-gradient-to-r from-[#03a3d7] to-[#D247BF] bg-clip-text text-transparent ">
-                                <div>{footerSection.title?.split(' ')[0]}</div>
-                                <div>{footerSection.title?.split(' ')[1]}</div>
-                            </div>
-                        </Link>
-                    </section>
-                    {[...footerTypes]?.map((type: string, typeIdx: number) => (
-                        <div key={`${type}-${typeIdx}`} className="flex flex-col gap-2">
-                            <h3 className="text-paragraph font-semibold text-foreground">{type}</h3>
-                            {footerSection.footerList?.filter(footer => footer.type === type)?.map((item, idx) => (
-                                <div key={`${item.label}-${idx}`}>
-                                    <a
-                                        rel="noreferrer noopener"
-                                        href={item.href}
-                                        className="text-muted-foreground hover:text-primary text-description transition-colors duration-200"
-                                    >
-                                        {item.label}
-                                    </a>
-                                </div>
-                            ))}
-                        </div>
-                    ))}
-                </div>
-            </AnimatedSection>
-
-
-            <section className="pb-14 text-center text-paragraph">
-                <h3>
-                    &copy; {new Date().getFullYear()} Made by {" "}
-                    <a
-                        rel="noreferrer noopener"
-                        target="_blank"
-                        href={footerSection.creatorLink}
-                        className="text-primary transition-all border-primary hover:border-b-2"
-                    >
-                        {footerSection.creator}
-                    </a>
-                </h3>
-            </section>
+  return (
+    <footer id="footer" className="relative z-10 border-t bg-background">
+      <div className="container grid grid-cols-2 gap-x-8 gap-y-12 py-16 md:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
+        <div className="col-span-2 md:col-span-1">
+          <Link href="/" className="inline-flex items-center gap-3">
+            {logo ? (
+              <CmsImage
+                src={logo}
+                alt=""
+                width={40}
+                height={40}
+                className="size-10 object-contain"
+              />
+            ) : null}
+            <span className="font-cyberdyne font-semibold">{title}</span>
+          </Link>
+          {email ? (
+            <p className="mt-5">
+              <a
+                href={`mailto:${email}`}
+                className="underline decoration-primary underline-offset-4 hover:text-primary"
+              >
+                {email}
+              </a>
+            </p>
+          ) : null}
         </div>
-    );
+        {groups.map((group) => (
+          <nav key={group} aria-label={group}>
+            <p className="font-semibold">{group}</p>
+            <ul className="mt-4 space-y-3">
+              {links
+                .filter((link) => link.type === group)
+                .map((link) => (
+                  <li key={`${link.label}-${link.href}`}>
+                    <FooterLink link={link} />
+                  </li>
+                ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <div className="container">
+        <p className="border-t py-8 text-sm text-muted-foreground">
+          &copy; <span suppressHydrationWarning>{new Date().getFullYear()}</span>{" "}
+          {title}
+          {creator && creator !== title ? (
+            <>
+              . Made by{" "}
+              <a
+                href={footer.creatorLink}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="underline underline-offset-4 hover:text-foreground"
+              >
+                {creator}
+              </a>
+            </>
+          ) : null}
+        </p>
+      </div>
+    </footer>
+  );
 };
+
+function FooterLink({ link }: { link: FooterProps }) {
+  const className =
+    "text-muted-foreground transition-colors hover:text-foreground";
+  return link.href?.startsWith("/") ? (
+    <Link href={link.href} className={className}>
+      {link.label}
+    </Link>
+  ) : (
+    <a
+      href={link.href}
+      target="_blank"
+      rel="noreferrer noopener"
+      className={className}
+    >
+      {link.label}
+    </a>
+  );
+}
 
 export default FooterSection;

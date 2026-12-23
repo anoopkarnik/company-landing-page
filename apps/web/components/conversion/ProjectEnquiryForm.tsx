@@ -4,14 +4,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarCheck2,
-  CheckCircle2,
-  Loader2,
-  Send,
-} from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 
 import type {
   LeadInput,
@@ -31,10 +24,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/shadcn/select";
 import { Textarea } from "@workspace/ui/components/shadcn/textarea";
-import {
-  groupServicePackages,
-  SERVICE_LEVEL_LABELS,
-} from "@/lib/service-packages";
+import { groupServicePackages } from "@/lib/service-packages";
 
 import { SectionHeading } from "./ConversionPrimitives";
 import {
@@ -64,7 +54,7 @@ const timelineOptions = [
 type EnquiryStep = "category" | "package" | "brief" | "contact";
 const stepLabels: Record<EnquiryStep, string> = {
   category: "Choose a service area",
-  package: "Choose a package level",
+  package: "Choose a package",
   brief: "Tell me about your project",
   contact: "Where should I reply?",
 };
@@ -211,7 +201,7 @@ export function ProjectEnquiryForm({
       step === "package" &&
       (!packageKey || (packageKey !== RECOMMEND_PACKAGE && !selectedPackage))
     ) {
-      setError("Choose a package level or select Help me choose.");
+      setError("Choose a package or select Help me choose.");
       return;
     }
     if (step === "brief" && lead.problem.trim().length < 20) {
@@ -294,48 +284,49 @@ export function ProjectEnquiryForm({
   const cleanAppointmentLink = appointmentLink?.trim();
 
   return (
-    <section
-      id="start-project"
-      className="relative scroll-mt-20 overflow-hidden border-t bg-muted/25"
+    <div
+      id="project-brief"
+      className="scroll-mt-16 rounded-t-[2rem] border-t bg-card sm:rounded-t-[3rem]"
       data-track-section="project-enquiry"
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_28%,hsl(var(--primary)/0.12),transparent_35%)]" />
-      <div className="container relative grid gap-12 py-20 sm:py-28 lg:grid-cols-[0.78fr_1.22fr] lg:items-start">
-        <div>
+      <div className="container grid gap-12 py-20 sm:py-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:items-start">
+        <div className="lg:sticky lg:top-24">
           <SectionHeading
-            eyebrow="Start a project"
             title={heading || "Tell me what needs to change"}
             description={
               description ||
-              "A short brief is enough. I’ll review the problem, constraints, and fit before suggesting a next step."
+              "A short brief is enough. I’ll read it and reply with the most practical next step."
             }
           />
-          <ul className="mt-8 space-y-4 text-sm text-muted-foreground">
+          <ul className="mt-8 space-y-3 text-muted-foreground">
             {[
-              "No polished specification required",
+              "No specification needed",
               "Your brief stays private",
-              "A clear response, even when the fit is not right",
+              "You get a clear reply, even if we’re not a fit",
             ].map((item) => (
-              <li key={item} className="flex items-center gap-3">
-                <span className="grid size-6 place-items-center rounded-full bg-primary/10 text-primary">
-                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                </span>
+              <li key={item} className="flex gap-3 leading-6">
+                <Check
+                  className="mt-1 size-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
                 {item}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="rounded-3xl border bg-background p-5 shadow-xl sm:p-8">
+        <div className="rounded-2xl border bg-background p-5 sm:p-8">
           {submitted ? (
             <div
               className="flex min-h-[440px] flex-col items-center justify-center text-center"
               aria-live="polite"
             >
-              <span className="grid size-16 place-items-center rounded-full bg-emerald-500/10 text-emerald-600">
-                <CheckCircle2 className="size-8" aria-hidden="true" />
+              <span className="grid size-16 place-items-center rounded-full bg-primary text-primary-foreground">
+                <Check className="size-8" aria-hidden="true" />
               </span>
-              <h2 className="mt-6 text-2xl font-semibold">Your brief is in</h2>
+              <h2 className="mt-6 font-display text-3xl font-semibold">
+                Your brief is in
+              </h2>
               <p className="mt-3 max-w-md leading-7 text-muted-foreground">
                 {successMessage ||
                   `Thanks, ${lead.name || "there"}. I’ll review the context and reply to ${lead.email || "your email"} with a useful next step.`}
@@ -349,12 +340,12 @@ export function ProjectEnquiryForm({
                       rel="noreferrer noopener"
                       data-track="post-lead-appointment"
                     >
-                      <CalendarCheck2 aria-hidden="true" /> Book a call
+                      Book a call
                     </a>
                   </Button>
                 ) : null}
                 <Button asChild variant="outline">
-                  <Link href="/case-studies">Explore case studies</Link>
+                  <Link href="/case-studies">Read case studies</Link>
                 </Button>
               </div>
             </div>
@@ -567,9 +558,6 @@ export function ProjectEnquiryForm({
                           <div>
                             <dt className="text-xs">Package</dt>
                             <dd className="text-foreground">
-                              {selectedPackage?.level
-                                ? `${SERVICE_LEVEL_LABELS[selectedPackage.level]} · `
-                                : ""}
                               {packageKey === RECOMMEND_PACKAGE
                                 ? "Help me choose"
                                 : lead.service}
@@ -605,7 +593,7 @@ export function ProjectEnquiryForm({
                   }}
                   disabled={stepIndex === 0 || createLead.isPending}
                 >
-                  <ArrowLeft aria-hidden="true" /> Back
+                  Back
                 </Button>
                 {step !== "contact" ? (
                   <Button
@@ -613,7 +601,7 @@ export function ProjectEnquiryForm({
                     onClick={nextStep}
                     data-track="lead-form-next"
                   >
-                    Continue <ArrowRight aria-hidden="true" />
+                    Continue
                   </Button>
                 ) : (
                   <Button
@@ -623,9 +611,7 @@ export function ProjectEnquiryForm({
                   >
                     {createLead.isPending ? (
                       <Loader2 className="animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Send aria-hidden="true" />
-                    )}
+                    ) : null}
                     {createLead.isPending ? "Sending…" : "Send project brief"}
                   </Button>
                 )}
@@ -634,6 +620,6 @@ export function ProjectEnquiryForm({
           )}
         </div>
       </div>
-    </section>
+    </div>
   );
 }

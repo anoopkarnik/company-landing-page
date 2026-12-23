@@ -4,7 +4,6 @@ import { useId } from "react";
 import {
   groupServicePackages,
   SERVICE_CATEGORY_DESCRIPTIONS,
-  SERVICE_LEVEL_LABELS,
 } from "@/lib/service-packages";
 import type { PublicServicePackage } from "@/lib/ts-types/conversion";
 import { cn } from "@workspace/ui/lib/utils";
@@ -20,7 +19,6 @@ function ServiceOption({
   name,
   value,
   title,
-  subtitle,
   description,
   meta,
   checked,
@@ -29,7 +27,6 @@ function ServiceOption({
   name: string;
   value: string;
   title: string;
-  subtitle?: string;
   description: string;
   meta?: string;
   checked: boolean;
@@ -49,24 +46,12 @@ function ServiceOption({
         value={value}
         checked={checked}
         onChange={() => onSelect(value)}
-        aria-label={subtitle ? `${title}: ${subtitle}` : title}
+        aria-label={title}
         aria-describedby={descriptionId}
         className="sr-only"
       />
       <span className="flex items-start justify-between gap-3">
-        <span>
-          <span
-            className={cn(
-              "block text-sm font-semibold",
-              subtitle && "text-primary",
-            )}
-          >
-            {title}
-          </span>
-          {subtitle ? (
-            <span className="mt-1 block text-base font-medium">{subtitle}</span>
-          ) : null}
-        </span>
+        <span className="block font-medium">{title}</span>
         <span
           aria-hidden="true"
           className={cn(
@@ -82,7 +67,7 @@ function ServiceOption({
         {description}
       </span>
       {meta ? (
-        <span className="mt-3 block text-xs font-medium text-muted-foreground">
+        <span className="mt-3 block text-sm font-medium">
           {meta}
         </span>
       ) : null}
@@ -158,7 +143,7 @@ export function ServicePackagePicker({
         Which {category} package fits your project?
       </legend>
       <p className="mt-1 text-sm leading-6 text-muted-foreground">
-        Compare the levels below. If you’re unsure, I can help you choose.
+        They are ordered from smallest to largest. If you’re unsure, I can help.
       </p>
       <div className="mt-5 space-y-3">
         {packages.map((service) => (
@@ -166,19 +151,14 @@ export function ServicePackagePicker({
             key={servicePackageKey(service)}
             name="service-package"
             value={servicePackageKey(service)}
-            title={
-              service.level
-                ? SERVICE_LEVEL_LABELS[service.level]
-                : service.title
-            }
-            subtitle={service.level ? service.title : undefined}
+            title={service.title}
             description={service.description}
             meta={[
-              service.priceFrom ? `Approx ${service.priceFrom}` : null,
-              service.timeline ? `Timeline: ${service.timeline}` : null,
+              service.priceFrom ? `From ${service.priceFrom}` : null,
+              service.timeline,
             ]
               .filter(Boolean)
-              .join(" · ")}
+              .join(", ")}
             checked={selected === servicePackageKey(service)}
             onSelect={onSelect}
           />
@@ -187,7 +167,7 @@ export function ServicePackagePicker({
           name="service-package"
           value={RECOMMEND_PACKAGE}
           title="Help me choose"
-          description="Tell me about your project first. I’ll recommend the level and scope that best fit your needs."
+          description="Tell me about your project first. I’ll recommend the package and scope that fit."
           checked={selected === RECOMMEND_PACKAGE}
           onSelect={onSelect}
         />

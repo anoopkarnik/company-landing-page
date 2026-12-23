@@ -43,39 +43,19 @@ export type PublicServicePackage = {
   technologies?: string[] | null;
 };
 
-export type PublicMedia = {
-  id?: string;
-  type?: "image" | "video" | "architecture" | string | null;
-  url: string;
-  alt?: string | null;
-  caption?: string | null;
-};
-
+/** A case study in a list; the article itself is loaded on its own page. */
 export type PublicCaseStudy = {
   id?: string;
   slug: string;
   title: string;
   clientName?: string | null;
-  clientLogoUrl?: string | null;
   summary?: string | null;
   challenge?: string | null;
-  solution?: string | null;
-  solutionMdx?: string | null;
-  contribution?: string | null;
-  outcome?: string | null;
-  outcomes?: string[] | null;
   metrics?: PublicProofMetric[] | null;
   technologies?: string[] | null;
   timeline?: string | null;
   coverImageUrl?: string | null;
-  architectureImageUrl?: string | null;
-  videoUrl?: string | null;
-  demoVideoUrl?: string | null;
-  projectUrl?: string | null;
-  media?: PublicMedia[] | null;
-  testimonial?: PublicTestimonial | null;
   featured?: boolean | null;
-  published?: boolean | null;
 };
 
 export type PortfolioCategory =
@@ -141,9 +121,7 @@ export type PublicConversionData = {
   clientLogos?: PublicClientLogo[] | null;
   proofMetrics?: PublicProofMetric[] | null;
   servicePackages?: PublicServicePackage[] | null;
-  featuredCaseStudies?: PublicCaseStudy[] | null;
   caseStudies?: PublicCaseStudy[] | null;
-  portfolioProjects?: PublicPortfolioProject[] | null;
   processSteps?: PublicProcessStep[] | null;
   founderProfile?: PublicFounderProfile | null;
   verifiedTestimonials?: PublicTestimonial[] | null;
@@ -155,8 +133,6 @@ export type PublicConversionData = {
     servicePackagesDescription?: string | null;
     caseStudies?: string | null;
     caseStudiesDescription?: string | null;
-    portfolio?: string | null;
-    portfolioDescription?: string | null;
     process?: string | null;
     processDescription?: string | null;
     founder?: string | null;

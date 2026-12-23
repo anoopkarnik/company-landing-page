@@ -1,224 +1,145 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Clock3,
-  Sparkles,
-} from "lucide-react";
+import { useState } from "react";
 
-import type {
-  PublicCaseStudy,
-  PublicHero,
-  PublicServicePackage,
-} from "@/lib/ts-types/conversion";
-import { Badge } from "@workspace/ui/components/shadcn/badge";
-import { Button } from "@workspace/ui/components/shadcn/button";
+import { SceneStage, useScene } from "@/components/scene/Scene";
 import { trackConversionEvent } from "@/lib/analytics/conversion-events";
+import { CASE_STUDY_DIAGRAMS } from "@/lib/constants/case-study-diagrams";
+import { CREDENTIALS, HERO_PROJECTS } from "@/lib/constants/landing-story";
+import type { PublicCaseStudy, PublicHero } from "@/lib/ts-types/conversion";
+import { cn } from "@workspace/ui/lib/utils";
 
-function isExternal(href: string) {
-  return /^(https?:)?\/\//.test(href);
-}
+import { BOOKING_HREF, CtaLink, OVER_SCENE } from "./ConversionPrimitives";
+import { Headline } from "./Headline";
 
 export function ConversionHero({
   hero,
   fallbackHeadline,
   fallbackDescription,
-  services,
-  featuredStudy,
+  caseStudies,
 }: {
   hero?: PublicHero | null;
   fallbackHeadline?: string;
   fallbackDescription?: string;
-  services: PublicServicePackage[];
-  featuredStudy?: PublicCaseStudy;
+  caseStudies: PublicCaseStudy[];
 }) {
   const headline = hero?.headline?.trim() || fallbackHeadline?.trim();
-  const description =
-    hero?.subheadline?.trim() || fallbackDescription?.trim();
-  const primaryHref = hero?.primaryCtaHref?.trim() || "#start-project";
-  const secondaryHref =
-    hero?.secondaryCtaHref?.trim() ||
-    (featuredStudy ? "#case-studies" : "#selected-work");
+  const description = hero?.subheadline?.trim() || fallbackDescription?.trim();
 
   return (
     <section
-      className="relative isolate w-full overflow-hidden border-b"
+      className="relative z-10"
+      aria-label="Introduction"
       data-track-section="hero"
     >
-      <div className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(circle_at_12%_15%,hsl(var(--primary)/0.16),transparent_32%),radial-gradient(circle_at_88%_35%,rgba(210,71,191,0.13),transparent_28%)]" />
-      <div
-        className="pointer-events-none absolute inset-0 -z-10 opacity-40"
-        style={{
-          backgroundImage:
-            "linear-gradient(hsl(var(--border)/0.45) 1px,transparent 1px),linear-gradient(90deg,hsl(var(--border)/0.45) 1px,transparent 1px)",
-          backgroundSize: "48px 48px",
-          maskImage:
-            "linear-gradient(to bottom,black,transparent 86%)",
-        }}
-      />
-
-      <div className="container grid min-h-[720px] items-center gap-14 py-20 lg:grid-cols-[1.08fr_0.92fr] lg:py-28">
-        <div className="max-w-4xl">
-          {hero?.eyebrow ? (
-            <Badge
-              variant="outline"
-              className="mb-6 gap-2 rounded-full bg-background/70 px-3.5 py-1.5 backdrop-blur"
-            >
-              <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
-              {hero.eyebrow}
-            </Badge>
-          ) : null}
-
-          {headline ? (
-            <h1 className="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.045em] sm:text-6xl lg:text-7xl">
-              {headline}
-            </h1>
-          ) : null}
+      <div className="container grid items-center gap-x-8 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
+        <div className="pb-6 pt-14 sm:pt-20 lg:py-16">
+          {headline ? <Headline text={headline} /> : null}
           {description ? (
-            <p className="mt-6 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground sm:text-xl">
+            <p className="mt-7 max-w-[34rem] text-pretty text-lg leading-8 text-muted-foreground sm:text-xl sm:leading-9">
               {description}
             </p>
           ) : null}
-
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="group h-12 px-6">
-              <a
-                href={primaryHref}
-                target={isExternal(primaryHref) ? "_blank" : undefined}
-                rel={isExternal(primaryHref) ? "noreferrer noopener" : undefined}
-                data-track="hero-primary-cta"
-                onClick={() =>
-                  trackConversionEvent("cta_clicked", {
-                    location: "hero",
-                    destination: primaryHref,
-                    variant: "primary",
-                  })
-                }
-              >
-                {hero?.primaryCtaLabel?.trim() || "Start a project"}
-                {isExternal(primaryHref) ? (
-                  <ArrowUpRight aria-hidden="true" />
-                ) : (
-                  <ArrowRight
-                    className="transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                )}
-              </a>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 px-6">
-              <a
-                href={secondaryHref}
-                target={isExternal(secondaryHref) ? "_blank" : undefined}
-                rel={
-                  isExternal(secondaryHref) ? "noreferrer noopener" : undefined
-                }
-                data-track="hero-secondary-cta"
-                onClick={() =>
-                  trackConversionEvent("cta_clicked", {
-                    location: "hero",
-                    destination: secondaryHref,
-                    variant: "secondary",
-                  })
-                }
-              >
-                {hero?.secondaryCtaLabel?.trim() || "See client work"}
-              </a>
-            </Button>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <CtaLink
+              href={hero?.primaryCtaHref?.trim() || BOOKING_HREF}
+              location="hero"
+            >
+              {hero?.primaryCtaLabel?.trim() || "Book a call"}
+            </CtaLink>
+            <CtaLink
+              href={hero?.secondaryCtaHref?.trim() || "#case-studies"}
+              location="hero"
+              variant="outline"
+            >
+              {hero?.secondaryCtaLabel?.trim() || "See the work"}
+            </CtaLink>
           </div>
-
-          {hero?.availability || hero?.responseTime ? (
-            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              {hero.availability ? (
-                <span className="inline-flex items-center gap-2">
-                  <span
-                    className="size-2 rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,0.12)]"
-                    aria-hidden="true"
-                  />
-                  {hero.availability}
-                </span>
-              ) : null}
-              {hero.responseTime ? (
-                <span className="inline-flex items-center gap-2">
-                  <Clock3 className="size-4" aria-hidden="true" />
-                  {hero.responseTime}
-                </span>
-              ) : null}
-            </div>
-          ) : null}
+          <p className="mt-10 max-w-[34rem] text-pretty text-sm leading-6 text-muted-foreground">
+            {CREDENTIALS}
+          </p>
         </div>
-
-        <div className="relative mx-auto w-full max-w-xl lg:mx-0">
-          <div className="absolute -inset-8 -z-10 rounded-full bg-gradient-to-br from-primary/20 via-transparent to-fuchsia-500/15 blur-3xl" />
-          <div className="overflow-hidden rounded-3xl border border-white/10 bg-background/80 shadow-2xl backdrop-blur-xl">
-            {featuredStudy?.coverImageUrl ? (
-              <div className="aspect-[16/9] overflow-hidden bg-muted">
-                {/* CMS media can be hosted on user-managed domains. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={featuredStudy.coverImageUrl}
-                  alt={`${featuredStudy.title} project preview`}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            ) : (
-              <div className="relative flex aspect-[16/8] items-center justify-center overflow-hidden bg-gradient-to-br from-primary/10 via-background to-fuchsia-500/10">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.18),transparent_42%)]" />
-                <div className="relative grid size-28 place-items-center rounded-3xl border bg-background/80 shadow-xl">
-                  <Sparkles className="size-10 text-primary" aria-hidden="true" />
-                </div>
-              </div>
-            )}
-            <div className="p-6 sm:p-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                {featuredStudy ? "Featured outcome" : "Built around the outcome"}
-              </p>
-              <h2 className="mt-2 text-xl font-semibold">
-                {featuredStudy?.title ||
-                  services[0]?.title ||
-                  "A focused path from brief to launch"}
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                {featuredStudy?.summary ||
-                  services[0]?.description ||
-                  "Clear scope, visible progress, production-ready delivery, and a handoff your team can maintain."}
-              </p>
-              {featuredStudy ? (
-                <Button asChild variant="link" className="mt-4 h-auto px-0">
-                  <Link
-                    href={`/case-studies/${featuredStudy.slug}`}
-                    data-track="hero-featured-case-study"
-                    onClick={() =>
-                      trackConversionEvent("case_study_opened", {
-                        slug: featuredStudy.slug,
-                        location: "hero",
-                      })
-                    }
-                  >
-                    Explore the case study <ArrowUpRight aria-hidden="true" />
-                  </Link>
-                </Button>
-              ) : (
-                <ul className="mt-5 grid gap-3 text-sm">
-                  {["A useful first release", "Transparent delivery", "Clean handoff"].map(
-                    (item) => (
-                      <li key={item} className="flex items-center gap-2">
-                        <span className="grid size-5 place-items-center rounded-full bg-primary/10 text-primary">
-                          <Check className="size-3" aria-hidden="true" />
-                        </span>
-                        {item}
-                      </li>
-                    ),
-                  )}
-                </ul>
-              )}
-            </div>
-          </div>
-        </div>
+        <HeroDemo caseStudies={caseStudies} />
       </div>
     </section>
+  );
+}
+
+/** The scene with three real projects to switch between. */
+function HeroDemo({ caseStudies }: { caseStudies: PublicCaseStudy[] }) {
+  const { status, setProject } = useScene();
+  const [selected, setSelected] = useState(0);
+  const project = HERO_PROJECTS[selected];
+  const steps = (CASE_STUDY_DIAGRAMS[project.slug] ?? []).map(
+    (stage) => stage.label,
+  );
+  const hasCaseStudy = caseStudies.some((study) => study.slug === project.slug);
+
+  return (
+    <div className="flex flex-col items-center pb-14 lg:h-[calc(100svh-4rem)] lg:min-h-[560px] lg:pb-8 lg:pt-2">
+      <div className="flex min-h-0 w-full flex-1 justify-center">
+        <SceneStage
+          formation="funnel"
+          firstView
+          labels={steps}
+          className="h-[min(104vw,30rem)] -translate-x-10 lg:h-full"
+        />
+      </div>
+      <p className="sr-only">Steps in this project: {steps.join(", ")}.</p>
+      <div className="mt-2 flex flex-col items-center gap-3 text-center">
+        <div
+          role="group"
+          aria-label="Choose a project to show"
+          className="flex rounded-full border bg-card p-1"
+        >
+          {HERO_PROJECTS.map((option, index) => (
+            <button
+              key={option.kind}
+              type="button"
+              aria-pressed={index === selected}
+              onClick={() => {
+                setSelected(index);
+                setProject(option.kind);
+                trackConversionEvent("hero_demo_changed", {
+                  project: option.kind,
+                });
+              }}
+              className={cn(
+                "cursor-pointer rounded-full px-4 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                index === selected
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <p
+          className={cn(
+            "max-w-sm text-sm leading-6 text-muted-foreground",
+            OVER_SCENE,
+          )}
+          aria-live={status === "loading" ? "off" : "polite"}
+        >
+          {project.caption}{" "}
+          {hasCaseStudy ? (
+            <Link
+              href={`/case-studies/${project.slug}`}
+              className="whitespace-nowrap font-medium text-foreground underline decoration-primary underline-offset-4 hover:text-primary"
+              onClick={() =>
+                trackConversionEvent("case_study_opened", {
+                  slug: project.slug,
+                  location: "hero",
+                })
+              }
+            >
+              How it works
+            </Link>
+          ) : null}
+        </p>
+      </div>
+    </div>
   );
 }

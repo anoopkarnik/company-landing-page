@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "@workspace/ui/globals.css";
 import "@workspace/ui/styles/animations/scroll.css";
 import "@workspace/ui/styles/animations/heroBackgroundAnimation.css";
+import "@workspace/ui/styles/animations/headline.css";
 import { ThemeProvider } from "@workspace/ui/providers/theme-provider";
 
 import { Toaster } from "@workspace/ui/components/shadcn/sonner";

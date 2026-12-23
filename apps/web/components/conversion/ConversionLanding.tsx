@@ -4,61 +4,23 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 
 import NavbarSection from "@/components/landing/NavbarSection";
 import FooterSection from "@/components/landing/FooterSection";
+import { SceneProvider } from "@/components/scene/Scene";
 import type {
-  PublicCaseStudy,
   PublicConversionData,
   PublicFounderProfile,
-  PublicPortfolioProject,
   PublicServicePackage,
 } from "@/lib/ts-types/conversion";
 import { useTRPC } from "@/trpc/client";
 
+import { BookingSection } from "./BookingSection";
 import { ConversionHero } from "./ConversionHero";
-import { ProofSection, ServicePackagesSection } from "./CredibilitySections";
-import { ProjectEnquiryForm } from "./ProjectEnquiryForm";
-import {
-  FounderSection,
-  InsightsSection,
-  ProcessSection,
-  VerifiedTestimonialsSection,
-} from "./TrustSections";
-import {
-  FeaturedCaseStudiesSection,
-  FlagshipProductsSection,
-  PortfolioExplorer,
-} from "./WorkSections";
-
-function publicData(value: unknown): PublicConversionData {
-  const data = (value ?? {}) as Record<string, any>;
-  return {
-    hero: data.hero ?? data.conversionHero ?? null,
-    clientLogos: data.clientLogos ?? data.clients ?? [],
-    proofMetrics: data.proofMetrics ?? data.metrics ?? [],
-    servicePackages: data.servicePackages ?? data.services ?? [],
-    featuredCaseStudies:
-      data.featuredCaseStudies ??
-      (data.caseStudies ?? []).filter(
-        (study: PublicCaseStudy) => study.featured,
-      ),
-    caseStudies: data.caseStudies ?? [],
-    portfolioProjects:
-      data.portfolioProjects ?? data.portfolio ?? data.projects ?? [],
-    processSteps: data.processSteps ?? data.process ?? [],
-    founderProfile: data.founderProfile ?? data.founder ?? null,
-    verifiedTestimonials: data.verifiedTestimonials ?? data.testimonials ?? [],
-    appointmentLink: data.appointmentLink ?? null,
-    headings: data.headings ?? null,
-  };
-}
-
-function fallbackCategory(type?: string | null) {
-  const value = type?.toLowerCase() ?? "";
-  if (value.includes("open") || value.includes("github")) return "Open Source";
-  if (value.includes("client") || value.includes("freelance"))
-    return "Client Work";
-  if (value.includes("experiment")) return "Experiments";
-  return "Products";
-}
+import { FounderSection } from "./FounderSection";
+import { ProcessSection } from "./ProcessSection";
+import { ProofSection } from "./ProofSection";
+import { QuestionsSection } from "./QuestionsSection";
+import { ServicePackagesSection } from "./ServicePackagesSection";
+import { VerifiedTestimonialsSection } from "./VerifiedTestimonialsSection";
+import { WorkSection } from "./WorkSection";
 
 function externalUrl(value?: string | null) {
   const candidate = value?.trim();
@@ -70,10 +32,12 @@ export default function ConversionLanding() {
   const { data: landing } = useSuspenseQuery(
     trpc.landing.getLandingInfo.queryOptions(),
   );
-  const conversionQuery = useSuspenseQuery(
+  const { data } = useSuspenseQuery(
     trpc.conversion.getPublicConversionData.queryOptions(),
   );
-  const conversion = publicData(conversionQuery.data);
+  // Every field can be empty: the server sends blanks when the CMS is down.
+  const conversion = data as PublicConversionData;
+  const caseStudies = conversion.caseStudies ?? [];
 
   const services: PublicServicePackage[] =
     conversion.servicePackages && conversion.servicePackages.length > 0
@@ -83,34 +47,6 @@ export default function ConversionLanding() {
           title: service.title,
           description: service.description,
           deliverables: [] as string[],
-        }));
-
-  const caseStudies = [
-    ...(conversion.featuredCaseStudies ?? []),
-    ...(conversion.caseStudies ?? []).filter(
-      (study) =>
-        !(conversion.featuredCaseStudies ?? []).some(
-          (featured) => featured.slug === study.slug,
-        ),
-    ),
-  ];
-
-  const projects: PublicPortfolioProject[] =
-    conversion.portfolioProjects && conversion.portfolioProjects.length > 0
-      ? conversion.portfolioProjects
-      : (landing.projectSection?.projects ?? []).map((project: any) => ({
-          id: project.id,
-          title: project.title,
-          description: project.description,
-          imageUrl: project.demoImage,
-          category: fallbackCategory(project.type),
-          disciplines: project.type ? [project.type] : [],
-          technologies: (project.techStack ?? []).map(
-            (technology: any) => technology.title ?? technology,
-          ),
-          websiteUrl: project.websiteDetails?.websiteLink,
-          repositoryUrl: project.openSourceDetails?.link,
-          published: true,
         }));
 
   const founder: PublicFounderProfile | null =
@@ -127,9 +63,6 @@ export default function ConversionLanding() {
         }
       : null);
 
-  const featuredStudy = caseStudies.find(
-    (study) => study.featured && study.published !== false,
-  );
   const appointmentLink =
     externalUrl(conversion.appointmentLink) ||
     externalUrl(landing.heroSection?.appointmentLink) ||
@@ -137,67 +70,65 @@ export default function ConversionLanding() {
   const headings = conversion.headings ?? {};
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden">
-      <ConversionStructuredData
-        title={landing.navbarSection?.title}
-        logo={landing.navbarSection?.logo}
-        founder={founder}
-        services={services}
-      />
-      <NavbarSection />
-      <main>
-        <ConversionHero
-          hero={conversion.hero}
-          fallbackHeadline={landing.heroSection?.tagline}
-          fallbackDescription={landing.heroSection?.description}
+    <SceneProvider>
+      <div className="relative flex min-h-screen flex-col overflow-x-clip">
+        <ConversionStructuredData
+          title={landing.navbarSection?.title}
+          logo={landing.navbarSection?.logo}
+          founder={founder}
           services={services}
-          featuredStudy={featuredStudy}
         />
-        <ProofSection
-          logos={conversion.clientLogos ?? []}
-          metrics={conversion.proofMetrics ?? []}
-          trustHeading={headings.trust}
-          proofHeading={headings.proof}
-        />
-        <ServicePackagesSection
-          services={services}
-          heading={headings.servicePackages || landing.serviceSection?.heading}
-          description={
-            headings.servicePackagesDescription ||
-            landing.serviceSection?.description
-          }
-        />
-        <FlagshipProductsSection caseStudies={caseStudies} />
-        <FeaturedCaseStudiesSection
-          caseStudies={caseStudies}
-          heading={headings.caseStudies}
-          description={headings.caseStudiesDescription}
-        />
-        <PortfolioExplorer
-          projects={projects}
-          heading={headings.portfolio}
-          description={headings.portfolioDescription}
-        />
-        <ProcessSection
-          steps={conversion.processSteps ?? []}
-          heading={headings.process}
-          description={headings.processDescription}
-        />
-        <FounderSection founder={founder} heading={headings.founder} />
-        <VerifiedTestimonialsSection
-          testimonials={conversion.verifiedTestimonials ?? []}
-        />
-        <InsightsSection />
-        <ProjectEnquiryForm
-          services={services}
-          appointmentLink={appointmentLink}
-          heading={headings.lead}
-          description={headings.leadDescription}
-          successMessage={headings.leadSuccessMessage}
-        />
-      </main>
-      <FooterSection />
-    </div>
+        <NavbarSection />
+        <main>
+          <ConversionHero
+            hero={conversion.hero}
+            fallbackHeadline={landing.heroSection?.tagline}
+            fallbackDescription={landing.heroSection?.description}
+            caseStudies={caseStudies}
+          />
+          <ProofSection
+            logos={conversion.clientLogos ?? []}
+            metrics={conversion.proofMetrics ?? []}
+            trustHeading={headings.trust}
+            proofHeading={headings.proof}
+          />
+          <WorkSection
+            caseStudies={caseStudies}
+            heading={headings.caseStudies}
+            description={headings.caseStudiesDescription}
+          />
+          <VerifiedTestimonialsSection
+            testimonials={conversion.verifiedTestimonials ?? []}
+          />
+          <ServicePackagesSection
+            services={services}
+            heading={
+              headings.servicePackages || landing.serviceSection?.heading
+            }
+            description={
+              headings.servicePackagesDescription ||
+              landing.serviceSection?.description
+            }
+          />
+          <ProcessSection
+            steps={conversion.processSteps ?? []}
+            heading={headings.process}
+            description={headings.processDescription}
+          />
+          <FounderSection founder={founder} heading={headings.founder} />
+          <QuestionsSection services={services} />
+          <BookingSection
+            services={services}
+            hero={conversion.hero}
+            appointmentLink={appointmentLink}
+            heading={headings.lead}
+            description={headings.leadDescription}
+            successMessage={headings.leadSuccessMessage}
+          />
+        </main>
+        <FooterSection />
+      </div>
+    </SceneProvider>
   );
 }
 

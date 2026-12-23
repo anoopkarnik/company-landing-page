@@ -61,7 +61,7 @@ describe("service choices in the project enquiry", () => {
     expect(markup).toContain("aria-describedby=");
   });
 
-  it("only offers the chosen category's packages in level order, with descriptions and approximate prices", () => {
+  it("only offers the chosen category's packages in level order, with descriptions and starting prices", () => {
     const markup = renderToStaticMarkup(
       createElement(ServicePackagePicker, {
         services,
@@ -80,8 +80,7 @@ describe("service choices in the project enquiry", () => {
     );
     expect(markup).toContain("Connect your everyday tools.");
     expect(markup).toContain("Turn documents into usable data.");
-    expect(markup).toContain("Approx $500");
-    expect(markup).toContain("1–3 weeks");
+    expect(markup).toContain("From $500, 1–3 weeks");
     expect(markup).toContain("Help me choose");
     expect(markup).toMatch(
       /<input(?=[^>]*value="workflow")(?=[^>]*checked="")[^>]*>/,

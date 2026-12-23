@@ -1,0 +1,19 @@
+/* The first sentence of the landing headline: letters slightly out of order. */
+.headline-letter {
+  display: inline-block;
+  transform: translateY(var(--lift)) rotate(var(--angle));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .headline-letter {
+    animation: headline-settle 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2)
+      var(--delay) backwards;
+  }
+}
+
+@keyframes headline-settle {
+  from {
+    transform: translateY(calc(var(--lift) * 6 - 0.35em))
+      rotate(calc(var(--angle) * 3.5));
+  }
+}

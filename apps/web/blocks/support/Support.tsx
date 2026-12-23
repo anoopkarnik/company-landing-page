@@ -1,172 +1,139 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import { useState } from "react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuTrigger,
-} from "@workspace/ui/components/shadcn/dropdown-menu";
-import { MessageCircleQuestion } from "lucide-react";
-import { TiMessage } from "react-icons/ti";
-import { FaRobot, FaCalendarAlt } from "react-icons/fa";
-import { IoBriefcase, IoNewspaper } from "react-icons/io5";
+  BookOpen,
+  CalendarDays,
+  FileText,
+  Mail,
+  MessageCircleQuestion,
+  Newspaper,
+  X,
+} from "lucide-react";
 
-// 🔹 import your separate chatbot component
-import SaaSAssistantChatbot from "@/components/support/SaaSAssistantChatbot";
 import Message from "@/components/support/Message";
 import Newsletter from "@/components/support/Newsletter";
-import { useRouter } from "next/navigation";
+import { trackConversionEvent } from "@/lib/analytics/conversion-events";
 import { useTRPC } from "@/trpc/client";
-import { useQuery } from "@tanstack/react-query";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@workspace/ui/components/shadcn/popover";
 
-type ActivePanel = "message" | "newsletter" | "assistant" | null;
+type Panel = "message" | "newsletter" | null;
 
+const optionStyle =
+  "flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-5 [&_svg]:text-muted-foreground";
+
+/**
+ * The help button in the corner. A popover, not a menu: menus take over the
+ * Tab key, which would make the forms inside impossible to fill in.
+ */
 const Support = () => {
-    const [open, setOpen] = useState(false);
-    const triggerRef = useRef<HTMLDivElement>(null);
-    const router = useRouter();
-    const trpc = useTRPC();
-    const { data } = useQuery({
-        ...trpc.landing.getLandingInfo.queryOptions(),
-        // The widget lives outside page-level hydration boundaries. Waiting for
-        // the browser avoids a server-side HTTP call back into this application.
-        enabled: typeof window !== "undefined",
-    });
-    const supportEmail = data?.contactUs?.supportEmailAddress;
-    const appointmentCandidate = data?.heroSection?.appointmentLink?.trim();
-    const appointmentLink =
-        appointmentCandidate && /^https?:\/\//.test(appointmentCandidate)
-            ? appointmentCandidate
-            : null;
+  const [open, setOpen] = useState(false);
+  const [panel, setPanel] = useState<Panel>(null);
+  const trpc = useTRPC();
+  const { data } = useQuery({
+    ...trpc.landing.getLandingInfo.queryOptions(),
+    // The widget lives outside page-level hydration boundaries. Waiting for
+    // the browser avoids a server-side HTTP call back into this application.
+    enabled: typeof window !== "undefined",
+  });
+  const supportEmail = data?.contactUs?.supportEmailAddress;
+  const candidate = data?.heroSection?.appointmentLink?.trim();
+  const appointmentLink =
+    candidate && /^https?:\/\//.test(candidate) ? candidate : null;
 
-    const [activePanel, setActivePanel] = useState<ActivePanel>(null);
+  const close = () => setOpen(false);
 
-    const handleOpenChange = (isOpen: boolean) => {
-        setOpen(isOpen);
-        if (!isOpen) {
-            setActivePanel(null);
-        }
-    };
-
-    const togglePanel = (panel: ActivePanel) => {
-        setActivePanel((prev) => (prev === panel ? null : panel));
-    };
-
-
-    return (
-        <>
-            <DropdownMenu open={open} onOpenChange={handleOpenChange}>
-                <DropdownMenuTrigger asChild>
-                    <div
-                        ref={triggerRef}
-                        className="fixed bottom-6 right-6 flex items-center justify-center w-14 h-14 rounded-full 
-              bg-primary text-primary-foreground cursor-pointer shadow-xl hover:shadow-2xl hover:scale-105 
-              transition-all duration-300 z-50 hover:ring-2 hover:ring-primary/50"
-                    >
-                        <MessageCircleQuestion className="w-7 h-7" />
-                    </div>
-                </DropdownMenuTrigger>
-
-                <DropdownMenuContent
-                    className="w-[320px] p-6 mr-6 mb-2 bg-card/95 backdrop-blur-xl border-border/50 shadow-2xl rounded-xl"
-                    sideOffset={10}
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setPanel(null);
+      }}
+    >
+      <PopoverTrigger
+        aria-label={open ? "Close help" : "Help and contact"}
+        className="fixed bottom-4 right-4 z-50 grid size-12 cursor-pointer place-items-center rounded-full border bg-card text-foreground shadow-lg outline-none transition-colors hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:bottom-6 sm:right-6 print:hidden"
+      >
+        {open ? (
+          <X className="size-5" aria-hidden="true" />
+        ) : (
+          <MessageCircleQuestion className="size-6" aria-hidden="true" />
+        )}
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        side="top"
+        sideOffset={12}
+        collisionPadding={16}
+        aria-label="Help and contact"
+        className={panel ? "w-80 rounded-xl p-5" : "w-64 rounded-xl p-2"}
+      >
+        {panel === "message" ? <Message setActivePanel={setPanel} /> : null}
+        {panel === "newsletter" ? (
+          <Newsletter setActivePanel={setPanel} />
+        ) : null}
+        {panel === null ? (
+          <ul>
+            {appointmentLink ? (
+              <li>
+                <a
+                  href={appointmentLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={optionStyle}
+                  onClick={() => {
+                    close();
+                    trackConversionEvent("booking_opened", {
+                      location: "support",
+                    });
+                  }}
                 >
-                    {/* Tiles – hidden when a panel is active */}
-                    {!activePanel && (
-                        <div className="grid grid-cols-2 gap-3">
-                            {supportEmail && <div
-                                className="group flex flex-col items-center gap-3 p-4 rounded-xl cursor-pointer 
-                  bg-muted/50 hover:bg-muted transition-all duration-200 border border-transparent hover:border-border/50"
-                                onClick={() => togglePanel("message")}
-                            >
-                                <div className="bg-orange-500/10 text-orange-500 group-hover:bg-orange-500/20 group-hover:scale-110 transition-all duration-300 rounded-full p-3 flex items-center justify-center">
-                                    <TiMessage size={24} />
-                                </div>
-                                <div className="text-center text-xs font-medium">Send Message</div>
-                            </div>}
-
-                            <div
-                                className="group flex flex-col items-center gap-3 p-4 rounded-xl cursor-pointer 
-                                bg-muted/50 hover:bg-muted transition-all duration-200 border border-transparent hover:border-border/50"
-                                onClick={() => togglePanel("newsletter")}
-                            >
-                                <div className="bg-violet-500/10 text-violet-500 group-hover:bg-violet-500/20 group-hover:scale-110 transition-all duration-300 rounded-full p-3 flex items-center justify-center">
-                                    <IoNewspaper size={24} />
-                                </div>
-                                <div className="text-center text-xs font-medium">Newsletter</div>
-                            </div>
-
-                            <div
-                                className="group flex flex-col items-center gap-3 p-4 rounded-xl cursor-pointer 
-                  bg-muted/50 hover:bg-muted transition-all duration-200 border border-transparent hover:border-border/50"
-                                onClick={() => router.push("/doc")}
-                            >
-                                <div className="bg-indigo-500/10 text-indigo-500 group-hover:bg-indigo-500/20 group-hover:scale-110 transition-all duration-300 rounded-full p-3 flex items-center justify-center">
-                                    <IoNewspaper size={24} />
-                                </div>
-                                <div className="text-center text-xs font-medium">Documentation</div>
-                            </div>
-                            <div
-                                className="group flex flex-col items-center gap-3 p-4 rounded-xl cursor-pointer 
-                  bg-muted/50 hover:bg-muted transition-all duration-200 border border-transparent hover:border-border/50"
-                                onClick={() => router.push("/blog")}
-                            >
-                                <div className="bg-green-500/10 text-indigo-500 group-hover:bg-indigo-500/20 group-hover:scale-110 transition-all duration-300 rounded-full p-3 flex items-center justify-center">
-                                    <IoBriefcase size={24} />
-                                </div>
-                                <div className="text-center text-xs font-medium">Blog</div>
-                            </div>
-
-                            {appointmentLink && <a
-                                href={appointmentLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group flex flex-col items-center gap-3 p-4 rounded-xl cursor-pointer 
-                  bg-muted/50 hover:bg-muted transition-all duration-200 border border-transparent hover:border-border/50"
-                            >
-                                <div className="bg-cyan-500/10 text-cyan-500 group-hover:bg-cyan-500/20 group-hover:scale-110 transition-all duration-300 rounded-full p-3 flex items-center justify-center">
-                                    <FaCalendarAlt size={24} />
-                                </div>
-                                <div className="text-center text-xs font-medium">Book Meeting</div>
-                            </a>}
-
-                            {/* <div
-                className="group flex flex-col items-center gap-3 p-4 rounded-xl cursor-pointer 
-                  bg-muted/50 hover:bg-muted transition-all duration-200 border border-transparent hover:border-border/50"
-                onClick={() => togglePanel("assistant")}
+                  <CalendarDays aria-hidden="true" /> Book a call
+                </a>
+              </li>
+            ) : null}
+            {supportEmail ? (
+              <li>
+                <button
+                  type="button"
+                  className={optionStyle}
+                  onClick={() => setPanel("message")}
+                >
+                  <Mail aria-hidden="true" /> Send a message
+                </button>
+              </li>
+            ) : null}
+            <li>
+              <button
+                type="button"
+                className={optionStyle}
+                onClick={() => setPanel("newsletter")}
               >
-                <div className="bg-rose-500/10 text-rose-500 group-hover:bg-rose-500/20 group-hover:scale-110 transition-all duration-300 rounded-full p-3 flex items-center justify-center">
-                  <FaRobot size={24} />
-                </div>
-                <div className="text-center text-xs font-medium">SaaS Assistant</div>
-              </div> */}
-                        </div>
-                    )}
-
-                    {/* Animated panel – full width inside dropdown */}
-                    <div
-                        className={`
-              overflow-hidden transition-all duration-300 ease-out
-              ${activePanel ? "opacity-100 translate-y-0" : "max-h-0 opacity-0 translate-y-4"}
-            `}
-                    >
-                        {activePanel === "message" && (
-                            <Message setActivePanel={setActivePanel} />
-                        )}
-
-                        {activePanel === "newsletter" && (
-                            <Newsletter setActivePanel={setActivePanel} />
-                        )}
-
-                        {activePanel === "assistant" && (
-                            <SaaSAssistantChatbot />
-                        )}
-                    </div>
-                </DropdownMenuContent>
-            </DropdownMenu>
-
-        </>
-    );
+                <Newspaper aria-hidden="true" /> Get the newsletter
+              </button>
+            </li>
+            <li>
+              <Link href="/blog" className={optionStyle} onClick={close}>
+                <FileText aria-hidden="true" /> Read the blog
+              </Link>
+            </li>
+            <li>
+              <Link href="/doc" className={optionStyle} onClick={close}>
+                <BookOpen aria-hidden="true" /> Read the documentation
+              </Link>
+            </li>
+          </ul>
+        ) : null}
+      </PopoverContent>
+    </Popover>
+  );
 };
 
 export default Support;

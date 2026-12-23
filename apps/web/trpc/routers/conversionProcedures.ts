@@ -92,7 +92,40 @@ function caseStudyIsPublic(study: {
   );
 }
 
-function toPublicCaseStudy(study: any) {
+/** Article text runs to 40 KB per case study, and lists never show it. */
+const articleText = {
+  solutionMdx: true,
+  outcomeMdx: true,
+  architectureMdx: true,
+  contributionMdx: true,
+} satisfies Prisma.CaseStudyOmit;
+
+function toCaseStudyPreview(
+  study: Prisma.CaseStudyGetPayload<{ omit: typeof articleText }>,
+) {
+  return {
+    id: study.id,
+    slug: study.slug,
+    title: study.title,
+    clientName: study.clientName,
+    summary: study.summary,
+    challenge: study.challenge,
+    metrics: records(study.metrics)
+      .map((item) => ({
+        value: typeof item.value === "string" ? item.value : "",
+        label: typeof item.label === "string" ? item.label : "",
+        context: typeof item.context === "string" ? item.context : null,
+        verified: item.verified === true,
+      }))
+      .filter((item) => item.value && item.label),
+    technologies: strings(study.technologies),
+    timeline: study.timeline,
+    coverImageUrl: publicUrl(study.coverImageUrl),
+    featured: study.isFeatured,
+  };
+}
+
+function toPublicCaseStudy(study: Prisma.CaseStudyGetPayload<true>) {
   const media = records(study.gallery)
     .map((item) => ({
       type: typeof item.type === "string" ? item.type : "image",
@@ -101,47 +134,23 @@ function toPublicCaseStudy(study: any) {
       caption: typeof item.caption === "string" ? item.caption : null,
     }))
     .filter((item): item is typeof item & { url: string } => Boolean(item.url));
-  const metrics = records(study.metrics)
-    .map((item) => ({
-      value: typeof item.value === "string" ? item.value : "",
-      label: typeof item.label === "string" ? item.label : "",
-      context: typeof item.context === "string" ? item.context : null,
-      verified: item.verified === true,
-    }))
-    .filter((item) => item.value && item.label);
 
   return {
-    id: study.id,
-    slug: study.slug,
-    title: study.title,
-    clientName: study.clientName,
+    ...toCaseStudyPreview(study),
     clientLogoUrl: publicUrl(study.clientLogoUrl),
     industry: study.industry,
-    summary: study.summary,
-    challenge: study.challenge,
-    solution: study.solutionMdx,
     solutionMdx: study.solutionMdx,
-    outcome: study.outcomeMdx,
     outcomeMdx: study.outcomeMdx,
     architectureMdx: study.architectureMdx,
-    contribution: study.contributionMdx,
     contributionMdx: study.contributionMdx,
-    metrics,
-    technologies: strings(study.technologies),
     serviceSlugs: strings(study.serviceSlugs),
-    timeline: study.timeline,
-    coverImageUrl: publicUrl(study.coverImageUrl),
-    videoUrl: publicUrl(study.demoVideoUrl),
     demoVideoUrl: publicUrl(study.demoVideoUrl),
     projectUrl: publicUrl(study.projectUrl),
-    media,
     gallery: media,
     testimonialQuote:
       study.confidentiality === "PUBLIC" && study.clientConsentGranted
         ? study.testimonialQuote
         : null,
-    featured: study.isFeatured,
-    published: true,
     seoTitle: study.seoTitle,
     seoDescription: study.seoDescription,
     updatedAt: study.updatedAt.toISOString(),
@@ -156,13 +165,18 @@ const publicCaseStudyWhere: Prisma.CaseStudyWhereInput = {
   ],
 };
 
-export async function getPublicCaseStudies() {
-  const landingPage = await getLandingPage();
+async function findPublicCaseStudies(landingPageId: number) {
   const studies = await db.caseStudy.findMany({
-    where: { landingPageId: landingPage.id, ...publicCaseStudyWhere },
+    where: { landingPageId, ...publicCaseStudyWhere },
+    omit: articleText,
     orderBy: [{ isFeatured: "desc" }, { order: "asc" }, { updatedAt: "desc" }],
   });
-  return studies.filter(caseStudyIsPublic).map(toPublicCaseStudy);
+  return studies.filter(caseStudyIsPublic).map(toCaseStudyPreview);
+}
+
+export async function getPublicCaseStudies() {
+  const landingPage = await getLandingPage();
+  return findPublicCaseStudies(landingPage.id);
 }
 
 export async function getPublicCaseStudyBySlug(slug: string) {
@@ -177,6 +191,84 @@ export async function getPublicCaseStudyBySlug(slug: string) {
   return study && caseStudyIsPublic(study) ? toPublicCaseStudy(study) : null;
 }
 
+/** Smaller builds for the work page, with the heading set in the CMS. */
+export async function getPublicPortfolio() {
+  const landingPage = await getLandingPage();
+  const projects = await db.project.findMany({
+    where: {
+      landingPageId: landingPage.id,
+      isPublished: true,
+      confidentiality: { in: ["PUBLIC", "ANONYMIZED"] },
+    },
+    include: {
+      caseStudies: {
+        where: publicCaseStudyWhere,
+        select: { slug: true },
+        take: 1,
+      },
+    },
+    orderBy: [{ isFeatured: "desc" }, { order: "asc" }],
+  });
+  return {
+    heading: landingPage.portfolioHeading,
+    description: landingPage.portfolioDescription,
+    projects: projects.map((project) => ({
+      id: project.id,
+      slug: project.slug,
+      title: project.title,
+      description: project.publicDescription || project.description,
+      category: project.category,
+      disciplines: project.type
+        ? project.type.split(",").map((item) => item.trim()).filter(Boolean)
+        : [],
+      technologies: strings(project.technologies),
+      imageUrl: publicUrl(project.imageUrl),
+      caseStudySlug: project.caseStudies[0]?.slug ?? null,
+      websiteUrl: publicUrl(project.websiteLink),
+      repositoryUrl: publicUrl(project.githubLink),
+      featured: project.isFeatured,
+      published: true,
+    })),
+  };
+}
+
+function toPublicFounder(
+  landingPage: Awaited<ReturnType<typeof getLandingPage>>,
+) {
+  if (!landingPage.founderName) return null;
+  return {
+    name: landingPage.founderName,
+    title: landingPage.founderTitle,
+    shortBio: landingPage.founderShortBio,
+    longBio: landingPage.founderLongBio,
+    imageUrl: publicUrl(landingPage.founderImageUrl),
+    education: landingPage.founderEducation,
+    location: landingPage.founderLocation,
+    socialLinks: records(landingPage.founderSocialLinks)
+      .map((link) => ({
+        label: typeof link.label === "string" ? link.label : "",
+        url: publicUrl(typeof link.url === "string" ? link.url : null),
+      }))
+      .filter((link): link is { label: string; url: string } =>
+        Boolean(link.label && link.url),
+      ),
+    journey: records(landingPage.founderTimeline)
+      .map((entry) => ({
+        label: typeof entry.label === "string" ? entry.label : null,
+        title: typeof entry.title === "string" ? entry.title : "",
+        description:
+          typeof entry.description === "string"
+            ? entry.description
+            : null,
+      }))
+      .filter((entry) => entry.title),
+  };
+}
+
+export async function getPublicFounder() {
+  return toPublicFounder(await getLandingPage());
+}
+
 // Shape returned when the CMS row or database is unavailable. The landing page
 // still server-renders: `publicData()` on the client normalises this to nulls
 // and empty arrays, and `ConversionLanding` falls back to `landing.getLandingInfo`
@@ -188,9 +280,7 @@ const EMPTY_CONVERSION_DATA: Record<string, unknown> = {
   clientLogos: [],
   proofMetrics: [],
   servicePackages: [],
-  featuredCaseStudies: [],
   caseStudies: [],
-  portfolioProjects: [],
   processSteps: [],
   founderProfile: null,
   verifiedTestimonials: [],
@@ -210,31 +300,13 @@ export async function getPublicConversionData() {
 
 async function buildPublicConversionData() {
   const landingPage = await getLandingPage();
-  const [servicePackages, caseStudies, projects, proofMetrics, clientLogos, testimonials] =
+  const [servicePackages, caseStudies, proofMetrics, clientLogos, testimonials] =
     await Promise.all([
       db.servicePackage.findMany({
         where: { landingPageId: landingPage.id, isPublished: true },
         orderBy: { order: "asc" },
       }),
-      db.caseStudy.findMany({
-        where: { landingPageId: landingPage.id, ...publicCaseStudyWhere },
-        orderBy: [{ isFeatured: "desc" }, { order: "asc" }],
-      }),
-      db.project.findMany({
-        where: {
-          landingPageId: landingPage.id,
-          isPublished: true,
-          confidentiality: { in: ["PUBLIC", "ANONYMIZED"] },
-        },
-        include: {
-          caseStudies: {
-            where: publicCaseStudyWhere,
-            select: { slug: true },
-            take: 1,
-          },
-        },
-        orderBy: [{ isFeatured: "desc" }, { order: "asc" }],
-      }),
+      findPublicCaseStudies(landingPage.id),
       db.proofMetric.findMany({
         where: {
           landingPageId: landingPage.id,
@@ -262,10 +334,6 @@ async function buildPublicConversionData() {
       }),
     ]);
 
-  const safeCaseStudies = caseStudies
-    .filter(caseStudyIsPublic)
-    .map(toPublicCaseStudy);
-
   return {
     hero: {
       eyebrow: landingPage.heroEyebrow,
@@ -288,8 +356,6 @@ async function buildPublicConversionData() {
       servicePackagesDescription: landingPage.servicePackagesDescription,
       caseStudies: landingPage.caseStudiesHeading,
       caseStudiesDescription: landingPage.caseStudiesDescription,
-      portfolio: landingPage.portfolioHeading,
-      portfolioDescription: landingPage.portfolioDescription,
       process: landingPage.processHeading,
       processDescription: landingPage.processDescription,
       founder: landingPage.founderHeading,
@@ -323,35 +389,15 @@ async function buildPublicConversionData() {
       category: service.category,
       level: service.level,
       description: service.shortDescription,
-      descriptionMdx: service.descriptionMdx,
       idealFor: service.idealFor,
       deliverables: strings(service.deliverables),
-      technologies: strings(service.technologies),
       timeline: service.timeline,
       priceFrom: priceLabel(service.priceFrom, service.priceCurrency),
       ctaLabel: service.ctaLabel,
       ctaHref: publicHref(service.ctaLink),
       featured: service.isFeatured,
     })),
-    featuredCaseStudies: safeCaseStudies.filter((study) => study.featured),
-    caseStudies: safeCaseStudies,
-    portfolioProjects: projects.map((project) => ({
-      id: project.id,
-      slug: project.slug,
-      title: project.title,
-      description: project.publicDescription || project.description,
-      category: project.category,
-      disciplines: project.type
-        ? project.type.split(",").map((item) => item.trim()).filter(Boolean)
-        : [],
-      technologies: strings(project.technologies),
-      imageUrl: publicUrl(project.imageUrl),
-      caseStudySlug: project.caseStudies[0]?.slug ?? null,
-      websiteUrl: publicUrl(project.websiteLink),
-      repositoryUrl: publicUrl(project.githubLink),
-      featured: project.isFeatured,
-      published: true,
-    })),
+    caseStudies,
     processSteps: records(landingPage.processSteps)
       .map((step, index) => ({
         id: String(index + 1),
@@ -360,35 +406,7 @@ async function buildPublicConversionData() {
           typeof step.description === "string" ? step.description : "",
       }))
       .filter((step) => step.title && step.description),
-    founderProfile: landingPage.founderName
-      ? {
-          name: landingPage.founderName,
-          title: landingPage.founderTitle,
-          shortBio: landingPage.founderShortBio,
-          longBio: landingPage.founderLongBio,
-          imageUrl: publicUrl(landingPage.founderImageUrl),
-          education: landingPage.founderEducation,
-          location: landingPage.founderLocation,
-          socialLinks: records(landingPage.founderSocialLinks)
-            .map((link) => ({
-              label: typeof link.label === "string" ? link.label : "",
-              url: publicUrl(typeof link.url === "string" ? link.url : null),
-            }))
-            .filter((link): link is { label: string; url: string } =>
-              Boolean(link.label && link.url),
-            ),
-          journey: records(landingPage.founderTimeline)
-            .map((entry) => ({
-              label: typeof entry.label === "string" ? entry.label : null,
-              title: typeof entry.title === "string" ? entry.title : "",
-              description:
-                typeof entry.description === "string"
-                  ? entry.description
-                  : null,
-            }))
-            .filter((entry) => entry.title),
-        }
-      : null,
+    founderProfile: toPublicFounder(landingPage),
     verifiedTestimonials: testimonials.map((testimonial) => ({
       id: testimonial.id,
       name: testimonial.name,

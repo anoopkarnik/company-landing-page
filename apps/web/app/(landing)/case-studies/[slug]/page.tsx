@@ -125,7 +125,7 @@ export default async function CaseStudyPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: structuredData }}
       />
-      <NavbarSection showLandingRoutes={false} />
+      <NavbarSection />
       <main className="flex-1">
         <article>
           <header className="border-b bg-muted/20">

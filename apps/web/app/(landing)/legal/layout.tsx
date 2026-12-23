@@ -8,7 +8,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className='relative'>
-      <NavbarSection showLandingRoutes={false} />
+      <NavbarSection />
       {children}
     </div>
   );
