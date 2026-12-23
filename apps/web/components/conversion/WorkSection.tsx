@@ -16,7 +16,7 @@ import {
   SectionHeading,
   shortTitle,
 } from "./ConversionPrimitives";
-import { OutputSample, type SampleKind } from "./OutputSample";
+import { ProjectPicture } from "./ProjectPicture";
 import { cn } from "@workspace/ui/lib/utils";
 
 type Story = {
@@ -25,7 +25,6 @@ type Story = {
   title: string;
   before?: string;
   after?: string;
-  sample?: SampleKind;
   fact?: string;
   note?: string;
 };
@@ -152,9 +151,13 @@ function StoryRow({ story }: { story: Story }) {
               <dd className="mt-1 line-clamp-5 text-pretty font-display text-3xl font-semibold leading-[1.12] tracking-[-0.015em] sm:text-4xl">
                 {story.after}
               </dd>
-              {story.sample ? (
+              {study.coverImageUrl ? (
                 <dd className="mt-6">
-                  <OutputSample kind={story.sample} />
+                  <ProjectPicture
+                    src={study.coverImageUrl}
+                    title={story.title}
+                    sizes="(min-width: 640px) 36rem, 100vw"
+                  />
                 </dd>
               ) : null}
             </div>

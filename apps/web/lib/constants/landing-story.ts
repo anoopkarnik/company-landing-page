@@ -6,7 +6,6 @@
  * Every line here is taken from the matching case study. Keep it that way: a
  * claim that is not in the case study does not belong on the landing page.
  */
-import type { SampleKind } from "@/components/conversion/OutputSample";
 import type {
   FormationId,
   ProjectKind,
@@ -18,8 +17,6 @@ export type WorkStory = {
   title: string;
   before: string;
   after: string;
-  /** The drawing that shows what `after` looks like. */
-  sample: SampleKind;
   /** One plain fact about its size or how it is built. */
   fact: string;
   note?: string;
@@ -33,7 +30,6 @@ export const WORK_STORIES: WorkStory[] = [
     title: "Reading financial screenshots",
     before: "Six kinds of dense terminal screenshots, typed out by hand.",
     after: "Rows in a Google Sheet, ready to review.",
-    sample: "sheet",
     fact: "An off-the-shelf reader managed four of the six layouts. The other two needed custom tuning.",
   },
   {
@@ -42,7 +38,6 @@ export const WORK_STORIES: WorkStory[] = [
     title: "Preparing the analytics report",
     before: "The same exports, charts and notes, rebuilt for every report.",
     after: "A drafted report with its charts, waiting for an editor.",
-    sample: "report",
     fact: "Collecting, charting and writing are separate steps, so each can change on its own.",
   },
   {
@@ -51,7 +46,6 @@ export const WORK_STORIES: WorkStory[] = [
     title: "Taking pizza orders by phone",
     before: "A caller who changes their mind halfway through the order.",
     after: "A confirmed order with only real menu items and prices.",
-    sample: "order",
     fact: "The prototype’s sample data covers 12 menu items and 25 order lines.",
     note: "Proof of concept",
   },

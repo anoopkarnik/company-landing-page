@@ -12,12 +12,11 @@ import type {
 import { embedUrl } from "./BookingSection";
 import { ConversionHero } from "./ConversionHero";
 import { Headline, splitHeadline } from "./Headline";
-import { OutputSample, type SampleKind } from "./OutputSample";
 import { PortfolioExplorer } from "./PortfolioExplorer";
 import { ProofSection } from "./ProofSection";
 import { lowestPrice, QuestionsSection } from "./QuestionsSection";
 import { VerifiedTestimonialsSection } from "./VerifiedTestimonialsSection";
-import { chooseOtherWork, chooseStories } from "./WorkSection";
+import { chooseOtherWork, chooseStories, WorkSection } from "./WorkSection";
 
 const render = <P extends object>(component: ComponentType<P>, props: P) =>
   renderToStaticMarkup(createElement(component, props));
@@ -118,29 +117,24 @@ describe("work", () => {
   });
 });
 
-describe("output samples", () => {
-  const kinds: SampleKind[] = ["sheet", "report", "order"];
+describe("story pictures", () => {
+  const slug = WORK_STORIES[0].slug;
+  const show = (coverImageUrl?: string) =>
+    render(WorkSection, { caseStudies: [study(slug, { coverImageUrl })] });
 
-  it("belong to the written stories, not to another company's projects", () => {
-    const slugs = WORK_STORIES.map((story) => study(story.slug));
-    expect(chooseStories(slugs).map((story) => story.sample)).toEqual(kinds);
-    expect(chooseStories([study("alpha")])[0].sample).toBeUndefined();
-  });
-
-  it.each(kinds)("say that the %s is made up", (kind) => {
-    const caption = render(OutputSample, { kind }).split("<figcaption")[1];
-    expect(caption).toMatch(/sample/i);
-    expect(caption).toContain("made-up");
-  });
-
-  it("add up", () => {
-    const text = (kind: SampleKind) =>
-      render(OutputSample, { kind }).replace(/<[^>]+>/g, " ");
-    const amounts = (text("order").match(/\$[\d.]+/g) ?? []).map((amount) =>
-      Number(amount.slice(1)),
+  it("say what they show, and that they are illustrations", () => {
+    const markup = show(
+      "/case-studies/covers/financial-document-ocr-pipeline.jpg",
     );
-    const total = Math.max(...amounts);
-    expect(amounts.reduce((sum, amount) => sum + amount, -total)).toBe(total);
+    expect(markup).toMatch(/alt="[^"]*spreadsheet[^"]*"/);
+    expect(markup).toMatch(/<figcaption[^>]*>Illustration/);
+  });
+
+  it("do not call an uploaded picture an illustration", () => {
+    const markup = show("https://cdn.example.com/screenshot.png");
+    expect(markup).toContain("https://cdn.example.com/screenshot.png");
+    expect(markup).not.toContain("<figcaption");
+    expect(show()).not.toContain("<figure");
   });
 });
 

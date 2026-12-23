@@ -4,6 +4,7 @@ const { db, invalidate } = vi.hoisted(() => {
   const table = () => ({
     findUnique: vi.fn(async () => ({ id: 1 })),
     findMany: vi.fn(async () => []),
+    findFirst: vi.fn(async () => null),
     create: vi.fn(),
     update: vi.fn(),
     updateMany: vi.fn(async () => ({ count: 1 })),
@@ -37,7 +38,10 @@ vi.mock("@/lib/functions/cms-cache", () => ({
 import { LANDING_COPY, SERVICE_PACKAGES } from "@/lib/constants/landing-content";
 import { createCallerFactory } from "@/trpc/init";
 
-import { conversionRouter } from "./conversionProcedures";
+import {
+  conversionRouter,
+  getPublicCaseStudyBySlug,
+} from "./conversionProcedures";
 
 const callAs = (isAdmin: boolean) =>
   createCallerFactory(conversionRouter)({ userId: "test", isAdmin });
@@ -80,6 +84,25 @@ describe("a visit while the database is down", () => {
       slug: "ai-automation",
       priceFrom: "$1,000",
     });
+  });
+});
+
+describe("a case study that still has an outdated picture", () => {
+  it("gets the new cover and drops the old one from its screenshots", async () => {
+    const old =
+      "https://raw.githubusercontent.com/anoopkarnik/react-tailwind-portfolio/main/src/assets/images/project-covers/validation.png";
+    const kept = "https://cdn.example.com/real-screenshot.png";
+    db.caseStudy.findFirst.mockResolvedValueOnce({
+      slug: "fhir-data-validation-service",
+      coverImageUrl: old,
+      gallery: [{ url: old }, { url: kept }],
+      isPublished: true,
+      confidentiality: "ANONYMIZED",
+      updatedAt: new Date(0),
+    } as never);
+    const study = await getPublicCaseStudyBySlug("fhir-data-validation-service");
+    expect(study.coverImageUrl).toMatch(/^\/case-studies\/covers\//);
+    expect(study.gallery.map((item) => item.url)).toEqual([kept]);
   });
 });
 

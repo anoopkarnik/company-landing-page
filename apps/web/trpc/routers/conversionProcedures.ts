@@ -7,6 +7,7 @@ import { z } from "zod";
 import { sendSupportEmail } from "@workspace/email/resend/index";
 import { getRatelimit } from "@/server/ratelimit";
 import { portfolioScreenshotsSchema } from "@/lib/zod/cms";
+import { currentPicture, isOutdated } from "@/lib/project-pictures";
 import { SERVICE_LEVELS } from "@/lib/service-packages";
 import { creator } from "@/lib/constants/appDetails";
 import {
@@ -137,7 +138,7 @@ function toCaseStudyPreview(
       .filter((item) => item.value && item.label),
     technologies: strings(study.technologies),
     timeline: study.timeline,
-    coverImageUrl: publicUrl(study.coverImageUrl),
+    coverImageUrl: currentPicture(publicUrl(study.coverImageUrl)),
     featured: study.isFeatured,
   };
 }
@@ -150,7 +151,10 @@ function toPublicCaseStudy(study: Prisma.CaseStudyGetPayload<true>) {
       alt: typeof item.alt === "string" ? item.alt : null,
       caption: typeof item.caption === "string" ? item.caption : null,
     }))
-    .filter((item): item is typeof item & { url: string } => Boolean(item.url));
+    .filter(
+      (item): item is typeof item & { url: string } =>
+        Boolean(item.url) && !isOutdated(item.url),
+    );
 
   return {
     ...toCaseStudyPreview(study),
@@ -239,7 +243,7 @@ export async function getPublicPortfolio() {
         ? project.type.split(",").map((item) => item.trim()).filter(Boolean)
         : [],
       technologies: strings(project.technologies),
-      imageUrl: publicUrl(project.imageUrl),
+      imageUrl: currentPicture(publicUrl(project.imageUrl)),
       caseStudySlug: project.caseStudies[0]?.slug ?? null,
       websiteUrl: publicUrl(project.websiteLink),
       repositoryUrl: publicUrl(project.githubLink),

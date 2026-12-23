@@ -6,6 +6,7 @@ import { cache } from "react";
 
 import { CmsImage } from "@/components/CmsImage";
 import { CtaLink } from "@/components/conversion/ConversionPrimitives";
+import { ProjectPicture } from "@/components/conversion/ProjectPicture";
 import FooterSection from "@/components/landing/FooterSection";
 import NavbarSection from "@/components/landing/NavbarSection";
 import { MdxContent } from "@/components/mdx/MdxContent";
@@ -108,7 +109,9 @@ export default async function CaseStudyPage({ params }: Props) {
     "@type": "Article",
     headline: study.title,
     description: study.summary,
-    image: study.coverImageUrl || undefined,
+    image: study.coverImageUrl
+      ? new URL(study.coverImageUrl, baseUrl).toString()
+      : undefined,
     dateModified: study.updatedAt,
     author: { "@type": "Person", name: "Anoop Karnik Dasika" },
     publisher: { "@type": "Organization", name: "Bayesian Labs" },
@@ -178,17 +181,12 @@ export default async function CaseStudyPage({ params }: Props) {
                   </div>
                 </div>
                 {study.coverImageUrl ? (
-                  <div className="overflow-hidden rounded-2xl border bg-muted">
-                    <CmsImage
-                      src={study.coverImageUrl}
-                      alt={`${study.title} preview`}
-                      width={1200}
-                      height={630}
-                      sizes="(min-width: 1024px) 600px, 100vw"
-                      priority
-                      className="aspect-[40/21] w-full object-cover"
-                    />
-                  </div>
+                  <ProjectPicture
+                    src={study.coverImageUrl}
+                    title={study.title}
+                    sizes="(min-width: 1024px) 600px, 100vw"
+                    priority
+                  />
                 ) : null}
               </div>
             </div>
